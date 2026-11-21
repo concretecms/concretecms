@@ -6,9 +6,9 @@ return [
      *
      * @var string
      */
-    'version' => '9.5.2',
-    'version_installed' => '9.5.2',
-    'version_db' => '20260811120000', // the key of the latest database migration
+    'version' => '9.5.7',
+    'version_installed' => '9.5.7',
+    'version_db' => '20261106000000', // the key of the latest database migration
 
     /*
      * Installation status
@@ -82,7 +82,7 @@ return [
          *
          * @var string semi-colon separated.
          */
-        'extensions_denylist' => '*.php;*.php2;*.php3;*.php4;*.php5;*.php7;*.php8;*.phtml;*.phar;*.htaccess;*.pl;*.phpsh;*.pht;*.shtml;*.cgi',
+        'extensions_denylist' => '*.php;*.php2;*.php3;*.php4;*.php5;*.php7;*.php8;*.phtml;*.phar;*.htaccess;*.pl;*.phpsh;*.pht;*.shtml;*.cgi;*.twig',
 
         /*
          * Number of maximum parallel uploads
@@ -867,6 +867,23 @@ return [
                 'allowed_attributes' => '',
             ],
         ],
+        'documents' => [
+            // XML/XSLT sanitization
+            //
+            // Plain XML documents can contain an xml-stylesheet processing
+            // instruction pointing at an externally hosted (and potentially
+            // attacker-controlled) XSLT stylesheet. If such a file is opened
+            // directly in a browser instead of being processed by the
+            // application, the browser will fetch and apply that stylesheet,
+            // which can emit arbitrary HTML/JavaScript in the origin serving
+            // the XML file. This setting controls how uploaded XML/XSLT
+            // documents are handled to prevent that.
+            'xml_sanitization' => [
+                // The operation that the XML sanitizer should perform.
+                // This must be a value of one of the Concrete\Core\File\Import\Processor\XmlProcessor::ACTION_... constants
+                'action' => 'sanitize',
+            ],
+        ],
         /*
          * Options for the results per page dropdown
          *
@@ -939,6 +956,14 @@ return [
          * @var bool
          */
         'toolbar_tooltips' => true,
+
+        /*
+         * Display the Help menu item/panel (dashboard toolbar, frontend edit toolbar, and the help panel/dialog
+         * routes themselves).
+         *
+         * @var bool
+         */
+        'display_help_system' => true,
     ],
 
     /*
@@ -1528,6 +1553,8 @@ return [
             // ['service_handle', 'Service Name', 'icon']
             // Where 'icon' is the handle of a FontAwesome 4 icon (see https://fontawesome.com/v4.7.0/icons/ )
         ],
+        // The URL schemes accepted for the social links besides http, https, mailto and tel (for example 'sms')
+        'additional_schemes' => [],
     ],
 
     'file_chooser' => [

@@ -265,8 +265,12 @@ class Controller extends BlockController implements UsesFeatureInterface
         $bt = BlockType::getByHandle($this->btHandle);
         $controller = $bt->getController();
 
+        $currentPage = Page::getByID($this->request->get('current_page'));
+        $currentParentID = ($currentPage && !$currentPage->isError()) ? (string) $currentPage->getCollectionParentID() : null;
+
         $this->request->query->set('num', ($this->request->get('num') > 0) ? 20 : 0);
         $this->request->query->set('cThis', ($this->request->get('cParentID') == $this->request->get('current_page')) ? '1' : '0');
+        $this->request->query->set('cThisParent', ($currentParentID !== null && (string) $this->request->get('cParentID') === $currentParentID) ? '1' : '0');
         $this->request->query->set('cParentID', ($this->request->get('cParentID') === 'OTHER') ? $this->request->get('cParentIDValue') : $this->request->get('cParentID'));
 
         if ($this->request->get('filterDateOption') !== 'between') {
@@ -285,6 +289,7 @@ class Controller extends BlockController implements UsesFeatureInterface
         $controller->num = $this->request->get('num');
         $controller->cParentID = $this->request->get('cParentID');
         $controller->cThis = $this->request->get('cThis');
+        $controller->cThisParent = $this->request->get('cThisParent');
         $controller->orderBy = $this->request->get('orderBy');
         $controller->ptID = $this->request->get('ptID');
         $controller->rss = $this->request->get('rss');
@@ -478,7 +483,7 @@ class Controller extends BlockController implements UsesFeatureInterface
 
         $this->list->filterByExcludePageList(false);
 
-        if ((int) ($this->cParentID) != 0) {
+        if ((int) ($this->cParentID) !== 0 || (int) ($this->cThis) !== 0 || (int) ($this->cThisParent) !== 0) {
             $cParentID = ($this->cThis) ? $this->cID : (($this->cThisParent) ? $this->cPID : $this->cParentID);
             if ($this->includeAllDescendents) {
                 $this->list->filterByPath(Page::getByID($cParentID)->getCollectionPath());
@@ -822,7 +827,11 @@ class Controller extends BlockController implements UsesFeatureInterface
         if (!$fromCIF) {
             $args['cThis'] = ($args['cParentID'] === $this->cID) ? '1' : '0';
             $args['cThisParent'] = ($args['cParentID'] === $this->cPID) ? '1' : '0';
-            $args['cParentID'] = ($args['cParentID'] === 'OTHER') ? (empty($args['cParentIDValue']) ? null : $args['cParentIDValue']) : $args['cParentID'];
+            if ($args['cParentID'] === 'EVERYWHERE') {
+                $args['cParentID'] = 0;
+            } elseif ($args['cParentID'] === 'OTHER') {
+                $args['cParentID'] = empty($args['cParentIDValue']) ? null : $args['cParentIDValue'];
+            }
             if (!$args['cParentID']) {
                 $args['cParentID'] = 0;
             }

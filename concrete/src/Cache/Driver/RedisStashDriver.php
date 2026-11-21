@@ -129,7 +129,7 @@ class RedisStashDriver extends AbstractDriver
 
             foreach ($this->getRedisServers($servers, $database) as $server) {
                 if (class_exists('RedisArray')) {
-                    if ($servers['scheme'] === 'unix') {
+                    if ($server['scheme'] === 'unix') {
                         $serverString = $server['path'];
                     } else {
                         $serverString = $server['host'];
@@ -283,6 +283,7 @@ class RedisStashDriver extends AbstractDriver
                     } else {
                         $keys = $this->redis->keys('*');
                     }
+                    $keys = array_values(array_filter($keys, 'is_string'));
 
                     // Predis doesnt give us an easy way to remove the prefix as keys returns all keys with prefixes
                     foreach ($keys as $key) {
@@ -294,6 +295,7 @@ class RedisStashDriver extends AbstractDriver
 
                 } else {
                     $keys = $this->redis->keys('*');
+                    $keys = array_values(array_filter($keys, 'is_string'));
                     // Remove the prefix
                     $this->redis->setOption(\Redis::OPT_PREFIX, null);
                     // Delete all keys

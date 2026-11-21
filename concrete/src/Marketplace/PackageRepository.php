@@ -8,6 +8,7 @@ use Concrete\Core\Marketplace\Exception\ErrorSavingRemoteDataException;
 use Concrete\Core\Config\Repository\Repository;
 use Concrete\Core\Entity\Site\Site;
 use Concrete\Core\File\Service\File;
+use Concrete\Core\File\Service\VolatileDirectory;
 use Concrete\Core\Marketplace\Exception\InvalidConnectResponseException;
 use Concrete\Core\Marketplace\Exception\InvalidDownloadResponseException;
 use Concrete\Core\Marketplace\Exception\InvalidPackageException;
@@ -150,7 +151,9 @@ final class PackageRepository implements PackageRepositoryInterface
         }
 
         // Unzip the archive
-        $unzipPath = '/tmp/' . uniqid($package->handle, true);
+        // Kept in scope until the end of the method: its destructor removes the directory
+        $volatileDirectory = app(VolatileDirectory::class, ['parentDirectory' => $this->fileHelper->getTemporaryDirectory()]);
+        $unzipPath = $volatileDirectory->getPath();
         $archive = new \ZipArchive();
         $archive->open($output);
         $archive->extractTo($unzipPath);
@@ -195,7 +198,6 @@ final class PackageRepository implements PackageRepositoryInterface
         }
 
         $this->rimraf($package->handle . '.old');
-        rmdir($unzipPath);
     }
 
     protected function rename(string $old, string $new): bool
@@ -396,6 +398,10 @@ final class PackageRepository implements PackageRepositoryInterface
         string $algo = 'sha256'
     ): RequestInterface {
         $now = new \DateTimeImmutable('', new \DateTimeZone('UTC'));
+        // Beware: 'h' is the 12-hour format (not 'H', the 24-hour one), so $time is not simply the
+        // current time truncated to the minute: from 13:00 to 00:59 UTC it's shifted by 12 hours, and
+        // the same nonce is generated twice a day (for instance at 03:30 and at 15:30 UTC).
+        // This must be kept in sync with the way the marketplace server recomputes the nonce.
         $time = $now->setTime((int) $now->format('h'), (int) $now->format('i'));
         $nonce = $algo . ',' . hash_hmac($algo, (string) $time->getTimestamp(), $connection->getPrivate());
 
