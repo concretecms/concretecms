@@ -5,6 +5,7 @@ use Concrete\Core\Controller\Traits\DashboardExpressEntityBreadcrumbTrait;
 use Concrete\Core\Entity\Express\Entity;
 use Concrete\Core\Entity\Express\FieldSet;
 use Concrete\Core\Entity\Express\Form;
+use Concrete\Core\Error\UserMessageException;
 use Concrete\Core\Page\Controller\DashboardPageController;
 use Doctrine\ORM\Id\UuidGenerator;
 
@@ -163,10 +164,11 @@ class Forms extends DashboardPageController
         $control = $this->controlRepository->findOneById($controlID);
         if ($control) {
             if (!$this->token->validate('save_control')) {
-                $this->error->add($this->token->getErrorMessage());
-            }
-            if ($this->error->has()) {
-                return;
+                // This action answers an XHR and ends in exit() on success, so it has no view to fall
+                // back on. Returning without a response hands control to the forms single page
+                // template, which builds an Express\Menu from an entity it was never given and dies
+                // with a TypeError - a 500 where the caller expected a rejection it could show.
+                throw new UserMessageException($this->token->getErrorMessage(), 401);
             }
             $saver = $control->getControlSaveHandler();
             $control = $saver->saveFromRequest($control, $this->request);
@@ -186,28 +188,32 @@ class Forms extends DashboardPageController
         $set = $this->fieldSetRepository->findOneById($id);
         $manager = \Core::make('express/control/type/manager');
         if ($this->request->isMethod("POST")) {
-            if ($this->token->validate('add_control')) {
-                $current = count($set->getControls());
-                $position = 0;
-                if ($current > 0) {
-                    $position = $current;
-                }
-
-                $type = $manager->driver($this->request->request->get('type'));
-                $control = $type->createControlByIdentifier($this->request->request->get('id'));
-                $control->setId((new UuidGenerator())->generate($this->entityManager, $control));
-                $control->setFieldSet($set);
-                $control->setPosition($position);
-
-                $this->entityManager->persist($control);
-                $this->entityManager->flush();
-
-                $this->flash('success', t('Field set control added successfully.'));
-
-                $element = new \Concrete\Controller\Element\Dashboard\Express\Control($control);
-                echo $element->render();
-                exit;
+            if (!$this->token->validate('add_control')) {
+                // Same shape as save_control(): no response means the forms template renders and
+                // fatals.
+                throw new UserMessageException($this->token->getErrorMessage(), 401);
             }
+
+            $current = count($set->getControls());
+            $position = 0;
+            if ($current > 0) {
+                $position = $current;
+            }
+
+            $type = $manager->driver($this->request->request->get('type'));
+            $control = $type->createControlByIdentifier($this->request->request->get('id'));
+            $control->setId((new UuidGenerator())->generate($this->entityManager, $control));
+            $control->setFieldSet($set);
+            $control->setPosition($position);
+
+            $this->entityManager->persist($control);
+            $this->entityManager->flush();
+
+            $this->flash('success', t('Field set control added successfully.'));
+
+            $element = new \Concrete\Controller\Element\Dashboard\Express\Control($control);
+            echo $element->render();
+            exit;
         } else {
             $drivers = $manager->getDrivers();
             $tabs = array();
