@@ -431,6 +431,11 @@ class Users extends ApiController
             return $this->error(t('You do not have access to change the password for this user.'), 403);
         }
 
+        $assignment = $this->getEditUserPropertiesAssignment();
+        if (!$assignment->allowEditPassword()) {
+            return $this->error(t('You do not have access to change the password for this user.'), 401);
+        }
+
         $e = $this->app->make('error');
         $password = $this->request->request->get('password');
         $this->app->make('validator/password')->isValid($password, $e);

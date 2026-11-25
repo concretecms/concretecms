@@ -38,6 +38,10 @@ class Express extends ApiController implements ApplicationAwareInterface
         if (!$permissions->canViewExpressEntries()) {
             return $this->error(t('You do not have access to view %s entries.', $object->getName()), 403);
         }
+        $permissions = new Checker($object);
+        if (!$permissions->canViewExpressEntries()) {
+            return $this->error(t('You do not have access to view %s entries.', $object->getName()), 401);
+        }
         $list = $express->getList($objectHandle, true);
         $dateModifiedColumn = new DateLastModifiedColumn();
         $dateModifiedColumn->setColumnSortDirection('desc');

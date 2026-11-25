@@ -92,6 +92,13 @@ class Areas extends ApiController implements ApplicationAwareInterface
             return $errors->createResponse(JsonResponse::HTTP_BAD_REQUEST);
         }
 
+        $controller = $blockType->getController();
+        $controller->setAreaObject($area);
+        $errors = $controller->validate($body);
+        if ($errors instanceof ErrorList && $errors->has()) {
+            return $errors->createResponse(JsonResponse::HTTP_BAD_REQUEST);
+        }
+
         $command = new AddBlockToPageCommand();
         $command->setPage($page);
         $command->setArea($area);
