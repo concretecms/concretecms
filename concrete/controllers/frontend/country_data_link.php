@@ -3,8 +3,10 @@ namespace Concrete\Controller\Frontend;
 
 use Concrete\Core\Controller\AbstractController;
 use Concrete\Core\Http\ResponseFactoryInterface;
+use Concrete\Core\Localization\Localization;
 use Concrete\Core\Localization\Service\AddressFormat;
 use Concrete\Core\Localization\Service\StatesProvincesList;
+use Concrete\Core\Multilingual\Page\Section\Section;
 
 class CountryDataLink extends AbstractController
 {
@@ -55,6 +57,9 @@ class CountryDataLink extends AbstractController
 
     protected function getStatesProvicesList($countryCode)
     {
+        $localization = $this->app->make(Localization::class);
+        $previousLocale = $this->switchToPageLocale($localization);
+
         $result = [];
         if (is_string($countryCode)) {
             $countryCode = trim($countryCode);
@@ -71,6 +76,36 @@ class CountryDataLink extends AbstractController
             }
         }
 
+        if ($previousLocale !== null) {
+            $localization->setLocale($previousLocale);
+        }
+
         return $result;
+    }
+
+    /**
+     * This route is not a page, so names are otherwise translated in the request locale.
+     * The form sends the page locale. Use it when it is one of this site's locales.
+     *
+     * @return string|null the locale to restore, or null when no switch was made
+     */
+    private function switchToPageLocale(Localization $localization)
+    {
+        $requested = $this->request->query->get('activeLocale');
+        if (!is_string($requested)) {
+            return null;
+        }
+        $section = Section::getByLocale($requested);
+        if (!$section) {
+            return null;
+        }
+        $locale = $section->getLocale();
+        $current = $localization->getLocale();
+        if ($current === $locale) {
+            return null;
+        }
+        $localization->setLocale($locale);
+
+        return $current;
     }
 }
