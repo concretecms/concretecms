@@ -141,7 +141,14 @@ class Edit extends BackendInterfaceController
         if (!$e->has()) {
             $u = $this->app->make(User::class);
             $eventVersionRepetitions = array();
+            $seriesPageID = 0;
             if ($edit_type == 'local') {
+                if ($calendar->enableMoreDetails() == 'C') {
+                    // The form is prefilled with the page of the series, which shows the series event and not this
+                    // new one: let approve() create a page for the new event instead.
+                    $recentVersion = $event->getRecentVersion();
+                    $seriesPageID = $recentVersion ? (int) $recentVersion->getPageID() : 0;
+                }
                 $event = new CalendarEvent($calendar);
             }
             $eventVersion = $this->eventService->getVersionToModify($event, $u);
@@ -155,7 +162,9 @@ class Edit extends BackendInterfaceController
             if ($permissions->canEditCalendarEventMoreDetailsLocation()) {
                 if ($this->request->request->get('cID') !== null) {
                     $cID = intval($this->request->request->get('cID'));
-                    if ($cID) {
+                    if ($cID && $cID === $seriesPageID) {
+                        $eventVersion->setPageID(0);
+                    } elseif ($cID) {
                         $eventPage = Page::getByID($cID);
                         if (is_object($eventPage) && !$eventPage->isError()) {
                             $cp = new Checker($eventPage);
