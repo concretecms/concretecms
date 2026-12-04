@@ -80,7 +80,12 @@ class Controller extends AttributeTypeController implements
             }
         }
 
-        $qb->andWhere(call_user_func_array([$expr, 'orX'], $expressions));
+        if (count($expressions) === 0) {
+            // None of the requested topics exist; an empty orX() renders as "()" and is invalid SQL.
+            $qb->andWhere('1 = 0');
+        } else {
+            $qb->andWhere(call_user_func_array([$expr, 'orX'], $expressions));
+        }
     }
 
     public function saveKey($data)

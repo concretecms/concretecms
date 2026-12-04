@@ -127,7 +127,7 @@ class DeleteGroupCommandHandler
             $result->addUndeletableGrup(
                 $groupID,
                 t(
-                    'The removal of the group "%1$s" has been cancelled by the "%2s" event',
+                    'The removal of the group "%1$s" has been cancelled by the "%2$s" event',
                     $group->getGroupDisplayName(false),
                     'on_group_delete'
                 )
