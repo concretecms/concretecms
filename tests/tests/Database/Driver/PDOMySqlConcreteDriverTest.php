@@ -79,6 +79,7 @@ class PDOMySqlConcreteDriverTest extends TestCase
         // Backward compatibility: callers catching these types keep working
         $this->assertInstanceOf(\PDOException::class, $caught);
         $this->assertInstanceOf(DriverException::class, $caught);
+        $this->assertInstanceOf(\Doctrine\DBAL\Driver\PDOException::class, $caught);
         $this->assertNotSame('', $caught->getMessage());
         $this->assertNull($caught->getPrevious(), 'The original exception (whose trace contains the password) must not be chained');
 
