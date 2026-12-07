@@ -27,12 +27,12 @@ class SwitchLanguage extends AbstractController
         $currentPage = Page::getByID($currentPageID);
         $targetSection = Section::getByID($targetSectionID);
         if ($currentPage && $targetSection) {
+            // Remember the chosen locale, so that the home page redirects to the right section
+            /** @var Session $session */
+            $session = $this->app->make('session');
+            $session->set('multilingual_default_locale', $targetSection->getLocale());
             if ($currentPage->isGeneratedCollection() && $currentPage->getSiteTreeID() == 0) {
-                // If the current page is a single page, set the session language,
-                // then redirect back to the original page.
-                /** @var Session $session */
-                $session = $this->app->make('session');
-                $session->set('multilingual_default_locale', $targetSection->getLocale());
+                // If the current page is a single page, redirect back to the original page.
                 $translatedPage = $currentPage;
             } else {
                 /** @var Detector $detector */
