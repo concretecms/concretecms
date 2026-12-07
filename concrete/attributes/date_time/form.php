@@ -34,12 +34,26 @@ switch ($displayMode) {
         echo $form->text($view->field('value'), $value, ['placeholder' => $placeholder]);
         break;
     case 'date':
-        $value = $date->formatCustom('Y-m-d', $value);
-        echo '<input type="date" class="ccm-input-text form-control" id="' . $view->field('value') . '" name="'. $view->field('value') .'" value="' . $value . '">';
+        $form = $app->make('helper/form');
+        // Keep the submitted value when the form is redisplayed (eg after validation errors)
+        $requestValue = $form->getRequestValue($view->field('value'));
+        if (is_string($requestValue)) {
+            $value = $requestValue;
+        } else {
+            $value = $date->formatCustom('Y-m-d', $value);
+        }
+        echo '<input type="date" class="ccm-input-text form-control" id="' . h($view->field('value')) . '" name="' . h($view->field('value')) . '" value="' . h($value) . '">';
         break;
     default:
-        $value = $date->formatCustom('Y-m-d\TH:i', $value, $date->getUserTimeZoneID());
-        echo '<input type="datetime-local" class="ccm-input-text form-control" id="' . $view->field('value') . '" name="'. $view->field('value') .'" value="' . $value . '">';
+        $form = $app->make('helper/form');
+        // Keep the submitted value when the form is redisplayed (eg after validation errors)
+        $requestValue = $form->getRequestValue($view->field('value'));
+        if (is_string($requestValue)) {
+            $value = $requestValue;
+        } else {
+            $value = $date->formatCustom('Y-m-d\TH:i', $value, $date->getUserTimeZoneID());
+        }
+        echo '<input type="datetime-local" class="ccm-input-text form-control" id="' . h($view->field('value')) . '" name="' . h($view->field('value')) . '" value="' . h($value) . '">';
         break;
 }
 
