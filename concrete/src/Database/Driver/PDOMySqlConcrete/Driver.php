@@ -13,8 +13,13 @@ use Concrete\Core\Database\Schema\MySqlSchemaManager;
  */
 class Driver extends \Doctrine\DBAL\Driver\PDOMySql\Driver
 {
-    public function connect(array $params, $username = null, #[\SensitiveParameter] $password = null, array $driverOptions = [])
-    {
+    public function connect(
+        array $params,
+        $username = null,
+        #[\SensitiveParameter]
+        $password = null,
+        array $driverOptions = []
+    ) {
         try {
             $conn = new PDOConnection(
                 $this->_constructPdoDsn($params),
