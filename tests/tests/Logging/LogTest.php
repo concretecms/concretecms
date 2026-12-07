@@ -14,6 +14,8 @@ use Concrete\Core\Logging\Configuration\SimpleFileConfiguration;
 use Concrete\Core\Logging\GroupLogger;
 use Concrete\Core\Logging\Handler\DatabaseHandler;
 use Concrete\Core\Logging\LogEntry;
+use Concrete\Core\Logging\LogList;
+use Concrete\Core\Logging\Search\Field\Field\UserField;
 use Concrete\Core\Logging\LoggerFactory;
 use Concrete\Core\Logging\Processor;
 use Concrete\Core\Support\Facade\Facade;
@@ -393,6 +395,34 @@ class LogTest extends ConcreteDatabaseTestCase
         $this->assertEquals($le3->getLevel(), Logger::NOTICE);
         $this->assertEquals($le3->getMessage(), "This is line one.\nThis is line two.");
         $this->assertEquals($le2->getMessage(), 'OMG!');
+    }
+
+    public function testFilterListByUser()
+    {
+        $this->db->insert('Logs', ['channel' => 'application', 'time' => time(), 'message' => 'one', 'uID' => 5, 'level' => Logger::INFO]);
+        $this->db->insert('Logs', ['channel' => 'application', 'time' => time(), 'message' => 'two', 'uID' => 6, 'level' => Logger::INFO]);
+        $this->db->insert('Logs', ['channel' => 'application', 'time' => time(), 'message' => 'three', 'uID' => null, 'level' => Logger::INFO]);
+
+        $list = new LogList();
+        $list->ignorePermissions();
+        $list->filterByUserID(5);
+        $results = $list->getResults();
+        $this->assertCount(1, $results);
+        $this->assertSame('one', $results[0]->getMessage());
+
+        $field = new UserField();
+        $field->loadDataFromRequest(['uID' => '6']);
+        $list = new LogList();
+        $list->ignorePermissions();
+        $field->filterList($list);
+        $this->assertCount(1, $list->getResults());
+
+        $field = new UserField();
+        $field->loadDataFromRequest(['uID' => '']);
+        $list = new LogList();
+        $list->ignorePermissions();
+        $field->filterList($list);
+        $this->assertCount(3, $list->getResults());
     }
 
     /**

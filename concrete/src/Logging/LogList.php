@@ -83,6 +83,11 @@ class LogList extends ItemList implements PagerProviderInterface, PaginationProv
         $this->query->andWhere('l.channel = :channel')->setParameter('channel', $channel);
     }
 
+    public function filterByUserID($uID)
+    {
+        $this->query->andWhere('l.uID = :uID')->setParameter('uID', (int) $uID);
+    }
+
     public function filterByLevels($levels)
     {
         if (is_array($levels)) {
