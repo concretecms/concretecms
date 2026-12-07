@@ -46,6 +46,7 @@ class DownloadFileTest extends PageTestCase
             'PermissionAccessEntities',
             'PermissionAccessEntityGroups',
             'PermissionAccessList',
+            'PermissionAccessWorkflows',
             'PermissionKeyCategories',
             'PermissionKeys',
             'TreeNodeTypes',
@@ -183,6 +184,93 @@ class DownloadFileTest extends PageTestCase
         $this->assertEquals($response->headers->get('Location'), $expectedUrl);
     }
 
+    /**
+     * A file that has a UUID must not be downloadable through submit_password
+     * using its plain numeric ID (same rule as view() and view_inline()).
+     */
+    public function testSubmitPasswordRejectsNumericIdForFileWithUuid()
+    {
+        mkdir($this->getStorageDirectory());
+        $this->getStorageLocation();
+
+        $importer = Core::make(FileImporter::class);
+        $prefix = $importer->generatePrefix();
+        $version = File::add('test.jpg', $prefix);
+        $file = $version->getFile();
+
+        $this->assertTrue($file->hasFileUUID());
+
+        $url = sprintf(
+            'http://www.dummyco.com/download_file/submit_password/%s',
+            $file->getFileID()
+        );
+
+        $response = $this->handle(Request::create($url, 'POST', []));
+
+        $this->assertNotEquals(307, $response->getStatusCode());
+        $this->assertNull($response->headers->get('Location'));
+    }
+
+    /**
+     * Using the UUID with submit_password keeps working.
+     */
+    public function testSubmitPasswordAcceptsUuidForFileWithUuid()
+    {
+        mkdir($this->getStorageDirectory());
+        $this->getStorageLocation();
+
+        $importer = Core::make(FileImporter::class);
+        $prefix = $importer->generatePrefix();
+        $version = File::add('test.jpg', $prefix);
+        $file = $version->getFile();
+
+        $url = sprintf(
+            'http://www.dummyco.com/download_file/submit_password/%s',
+            $file->getFileUUID()
+        );
+
+        $response = $this->handle(Request::create($url, 'POST', []));
+
+        $this->assertEquals(307, $response->getStatusCode());
+
+        $expectedUrl = sprintf(
+            'http://www.dummyco.com/application/files/%s/%s',
+            implode('/', str_split($version->getPrefix(), 4)),
+            $version->getFileName()
+        );
+        $this->assertEquals($expectedUrl, $response->headers->get('Location'));
+    }
+
+    /**
+     * A nonexistent numeric file ID must not cause a fatal error.
+     */
+    public function testSubmitPasswordWithNonexistentFileId()
+    {
+        $response = $this->handle(
+            Request::create('http://www.dummyco.com/download_file/submit_password/999999', 'POST', [])
+        );
+
+        $this->assertNotEquals(307, $response->getStatusCode());
+        $this->assertNull($response->headers->get('Location'));
+    }
+
+    /**
+     * @param Request $request
+     *
+     * @return \Symfony\Component\HttpFoundation\Response
+     */
+    protected function handle(Request $request)
+    {
+        $server = Core::make(ServerInterface::class);
+
+        // The controller may "send" the response, so hide it from test output.
+        ob_start();
+        $response = $server->handleRequest($request);
+        ob_end_clean();
+
+        return $response;
+    }
+
     protected function getStorageDirectory()
     {
         return CCM_TESTS_TEMPDIR . '/storage';
@@ -210,7 +298,15 @@ class DownloadFileTest extends PageTestCase
      */
     protected function getStorageLocation()
     {
-        $type = Type::add('local', t('Local Storage'));
+        $existing = StorageLocation::getDefault();
+        if ($existing) {
+            return $existing;
+        }
+
+        $type = Type::getByHandle('local');
+        if (!$type) {
+            $type = Type::add('local', t('Local Storage'));
+        }
         $configuration = $type->getConfigurationObject();
         $configuration->setRootPath($this->getStorageDirectory());
         $configuration->setWebRootRelativePath('/application/files');

@@ -18,7 +18,6 @@ use Concrete\Core\Page\Theme\Theme;
 use Concrete\Core\Permission\Checker;
 use Concrete\Core\Permission\Key\Key;
 use Concrete\Core\Routing\RedirectResponse;
-use Concrete\Core\Session\SessionValidator;
 use Concrete\Core\Site\Menu\Item\SiteListItem;
 use Concrete\Core\User\PostLoginLocation;
 use Concrete\Core\User\User;
@@ -326,14 +325,11 @@ class ResponseFactory implements ResponseFactoryInterface, ApplicationAwareInter
 
             // First, we check to see if we need to redirect to a default multilingual section.
             if ($dl->isEnabled() && $site->getConfigRepository()->get('multilingual.redirect_home_to_default_locale')) {
-                // Redirect only if it's the first request, otherwise we can't browse to the root locale
-                $sessionValidator = $cms->make(SessionValidator::class);
-                if (!($sessionValidator->hasActiveSession() && $cms->make('session')->has('multilingual_default_locale'))) {
-                    // Let's retrieve the default language
-                    $ms = $dl->getPreferredSection();
-                    if (is_object($ms) && !$ms->isDefaultMultilingualSection($site)) {
-                        return $this->redirect(\URL::to($ms), Response::HTTP_FOUND);
-                    }
+                // Redirect to the preferred section (the locale stored in the session/cookie, the user's language,
+                // the browser language or the site default). Users that chose the default locale aren't redirected.
+                $ms = $dl->getPreferredSection();
+                if (is_object($ms) && !$ms->isDefaultMultilingualSection($site)) {
+                    return $this->redirect(\URL::to($ms), Response::HTTP_FOUND);
                 }
             }
 

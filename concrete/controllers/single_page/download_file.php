@@ -216,6 +216,15 @@ class DownloadFile extends PageController
         if ($this->app->make('helper/validation/numbers')->integer($fID, 1)) {
             $f = File::getByID($fID);
 
+            if (!$f instanceof FileEntity) {
+                return false;
+            }
+
+            if ($f->hasFileUUID() && $f->getFileUUID() !== $fUUID) {
+                // the given uuid is invalid
+                return false;
+            }
+
             $rcID = $this->post('rcID');
 
             if ($f->getPassword() === $this->post('password')) {

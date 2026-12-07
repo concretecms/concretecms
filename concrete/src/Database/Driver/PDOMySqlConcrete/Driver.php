@@ -2,6 +2,7 @@
 namespace Concrete\Core\Database\Driver\PDOMySqlConcrete;
 
 use Concrete\Core\Database\Connection\PDOConnection;
+use Concrete\Core\Database\Connection\SanitizedPDOException;
 use Concrete\Core\Database\Platforms\MySQL80Platform;
 use Concrete\Core\Database\Schema\MySqlSchemaManager;
 
@@ -12,14 +13,29 @@ use Concrete\Core\Database\Schema\MySqlSchemaManager;
  */
 class Driver extends \Doctrine\DBAL\Driver\PDOMySql\Driver
 {
-    public function connect(array $params, $username = null, $password = null, array $driverOptions = [])
-    {
-        $conn = new PDOConnection(
-            $this->_constructPdoDsn($params),
-            $username,
-            $password,
-            $driverOptions
-        );
+    public function connect(
+        array $params,
+        $username = null,
+        #[\SensitiveParameter]
+        $password = null,
+        array $driverOptions = []
+    ) {
+        try {
+            $conn = new PDOConnection(
+                $this->_constructPdoDsn($params),
+                $username,
+                $password,
+                $driverOptions
+            );
+        } catch (\PDOException $x) {
+            // The stack trace of $x contains the password in clear text (Doctrine DBAL 2.x frames
+            // don't use #[\SensitiveParameter]): never chain it, and never expose it.
+            // Also clear the local copy, so that the password doesn't appear in the trace
+            // of the new exception on PHP versions that don't support #[\SensitiveParameter].
+            $password = null;
+
+            throw SanitizedPDOException::fromPDOException($x);
+        }
 
         return $conn;
     }

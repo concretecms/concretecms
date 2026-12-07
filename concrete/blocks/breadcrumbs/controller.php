@@ -115,6 +115,16 @@ class Controller extends BlockController implements UsesFeatureInterface
             }
         }
 
+        if ($this->btCacheBlockOutput) {
+            // The trail depends on the path the page was reached through, but an alias shares the
+            // original page's collection, so both would share the same block output cache entry.
+            // Don't read or write the cache when rendering through an alias (see #12797).
+            $page = Page::getCurrentPage();
+            if ($page && !$page->isError() && $page->isAliasPage()) {
+                return false;
+            }
+        }
+
         return $this->btCacheBlockOutput;
     }
 }

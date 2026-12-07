@@ -15,6 +15,7 @@ use Concrete\Core\Database\EntityManager\Driver\CoreDriver;
 use Concrete\Core\Database\EntityManager\Provider\PackageProviderFactory;
 use Concrete\Core\Database\Schema\Schema;
 use Concrete\Core\Entity\Package as PackageEntity;
+use Concrete\Core\Error\ErrorList\ErrorList;
 use Concrete\Core\Events\EventDispatcher;
 use Concrete\Core\Package\Dependency\DependencyChecker;
 use Concrete\Core\Package\Event\PackageEvent;
@@ -22,6 +23,7 @@ use Concrete\Core\Package\Event\UninstallEvent;
 use Concrete\Core\Package\Event\UpgradeEvent;
 use Concrete\Core\Package\ItemCategory\Manager;
 use Concrete\Core\Page\Theme\Theme;
+use Concrete\Core\System\SystemUser;
 use Doctrine\Common\Proxy\ProxyGenerator;
 use Doctrine\DBAL\Schema\Comparator as SchemaComparator;
 use Doctrine\ORM\EntityManager;
@@ -916,29 +918,249 @@ abstract class Package implements LocalizablePackageInterface
      */
     public function backup()
     {
+        $errors = $this->getBackupErrors();
+        if ($errors->has()) {
+            return $errors;
+        }
+
+        $trash = $this->app->make('config')->get('concrete.misc.package_backup_directory');
         $packageHandle = $this->getPackageHandle();
-        $errors = $this->app->make('error');
-        if ($packageHandle === '' || !is_dir(DIR_PACKAGES . '/' . $packageHandle)) {
-            $errors->add($this->getErrorText(self::E_PACKAGE_NOT_FOUND));
-        } else {
-            $config = $this->app->make('config');
-            $trash = $config->get('concrete.misc.package_backup_directory');
-            if (!is_dir($trash)) {
-                @mkdir($trash, $config->get('concrete.filesystem.permissions.directory'));
+        $packagePath = DIR_PACKAGES . '/' . $packageHandle;
+        $trashName = $trash . '/' . $packageHandle . '_' . date('YmdHis');
+        $moveError = $this->movePackageDirectoryToTrash($packagePath, $trashName);
+        if ($moveError !== null) {
+            $this->addPackageFilesystemError($errors, $moveError);
+        }
+
+        return $errors->has() ? $errors : $this;
+    }
+
+    /**
+     * Move the package directory to the trash, falling back to copy + verify + remove when rename() fails.
+     *
+     * @return string|null NULL on success, a translated error message otherwise
+     */
+    private function movePackageDirectoryToTrash(
+        string $packagePath,
+        string $trashName
+    ): ?string {
+        if (@rename($packagePath, $trashName)) {
+            $this->backedUpFname = $trashName;
+
+            return null;
+        }
+
+        if (!$this->copyPackageDirectory($packagePath, $trashName) || !$this->packageDirectoryWasCopied($packagePath, $trashName)) {
+            if (is_link($trashName)) {
+                @unlink($trashName);
+            } elseif (is_dir($trashName)) {
+                $this->removePackageDirectory($trashName);
             }
-            if (!is_dir($trash)) {
-                $errors->add($this->getErrorText(self::E_PACKAGE_MIGRATE_BACKUP));
+
+            return t(
+                'Unable to move the package directory from "%1$s" to "%2$s". Check write permissions on the package directory and trash directory.',
+                $packagePath,
+                $trashName
+            );
+        }
+
+        if (!$this->removePackageDirectory($packagePath)) {
+            // The copy is complete and verified, so keep it: it's the only intact copy of the package now.
+            return t(
+                'The package directory was copied to "%1$s", but the original directory "%2$s" could not be completely removed. A complete copy of the package is in "%1$s"; some files may remain in "%2$s" and should be removed manually.',
+                $trashName,
+                $packagePath
+            );
+        }
+
+        $this->backedUpFname = $trashName;
+
+        return null;
+    }
+
+    /**
+     * Copy the package directory, including dot files, recreating symbolic links instead of following them.
+     */
+    private function copyPackageDirectory(
+        string $packagePath,
+        string $trashName
+    ): bool {
+        if (is_link($packagePath)) {
+            $linkTarget = @readlink($packagePath);
+
+            return $linkTarget !== false && @symlink($linkTarget, $trashName);
+        }
+        if (!is_dir($packagePath)) {
+            return false;
+        }
+
+        $directoryMode = $this->app->make('config')->get('concrete.filesystem.permissions.directory');
+        if (!@mkdir($trashName, $directoryMode)) {
+            return false;
+        }
+
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($packagePath, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+        foreach ($files as $file) {
+            $sourcePath = $file->getPathname();
+            $copiedPath = $trashName . '/' . substr($sourcePath, strlen($packagePath) + 1);
+            if ($file->isLink()) {
+                $linkTarget = @readlink($sourcePath);
+                if ($linkTarget === false || !@symlink($linkTarget, $copiedPath)) {
+                    return false;
+                }
+            } elseif ($file->isDir()) {
+                if (!@mkdir($copiedPath, $directoryMode)) {
+                    return false;
+                }
             } else {
-                $trashName = $trash . '/' . $packageHandle . '_' . date('YmdHis');
-                if (!@rename(DIR_PACKAGES . '/' . $this->getPackageHandle(), $trashName)) {
-                    $errors->add($this->getErrorText(self::E_PACKAGE_MIGRATE_BACKUP));
-                } else {
-                    $this->backedUpFname = $trashName;
+                if (!@copy($sourcePath, $copiedPath)) {
+                    return false;
+                }
+                $permissions = @fileperms($sourcePath);
+                if ($permissions !== false) {
+                    @chmod($copiedPath, $permissions & 0777);
                 }
             }
         }
 
-        return $errors->has() ? $errors : $this;
+        return true;
+    }
+
+    private function packageDirectoryWasCopied(
+        string $packagePath,
+        string $trashName
+    ): bool {
+        if (is_link($packagePath)) {
+            return is_link($trashName) && readlink($packagePath) === readlink($trashName);
+        }
+        if (!is_dir($packagePath) || !is_dir($trashName)) {
+            return false;
+        }
+
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($packagePath, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+        foreach ($files as $file) {
+            $relativePath = substr($file->getPathname(), strlen($packagePath) + 1);
+            $copiedPath = $trashName . '/' . $relativePath;
+            if ($file->isLink()) {
+                if (!is_link($copiedPath) || readlink($file->getPathname()) !== readlink($copiedPath)) {
+                    return false;
+                }
+            } elseif ($file->isDir()) {
+                if (!is_dir($copiedPath)) {
+                    return false;
+                }
+            } elseif (!is_file($copiedPath) || filesize($file->getPathname()) !== filesize($copiedPath)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Remove a package directory (or symbolic link), without following symbolic links.
+     * Stops at the first failure.
+     */
+    private function removePackageDirectory(string $path): bool
+    {
+        if (is_link($path)) {
+            return @unlink($path) || @rmdir($path);
+        }
+        if (!is_dir($path)) {
+            return false;
+        }
+
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($files as $file) {
+            $filePath = $file->getPathname();
+            if ($file->isLink()) {
+                $removed = @unlink($filePath) || @rmdir($filePath);
+            } elseif ($file->isDir()) {
+                $removed = @rmdir($filePath);
+            } else {
+                $removed = @unlink($filePath);
+            }
+            if (!$removed) {
+                return false;
+            }
+        }
+
+        return @rmdir($path);
+    }
+
+    /**
+     * Create the trash directory if needed and check whether the current package directory can be moved there.
+     */
+    public function getBackupErrors(): ErrorList
+    {
+        $packageHandle = $this->getPackageHandle();
+        $errors = $this->app->make('error');
+        $packagePath = DIR_PACKAGES . '/' . $packageHandle;
+        if ($packageHandle === '' || !is_dir($packagePath)) {
+            $errors->add($this->getErrorText(self::E_PACKAGE_NOT_FOUND));
+        } else {
+            $config = $this->app->make('config');
+            $trash = $config->get('concrete.misc.package_backup_directory');
+            if (!is_string($trash) || trim($trash) === '') {
+                $this->addPackageFilesystemError(
+                    $errors,
+                    t('The package trash directory is not configured.')
+                );
+            } elseif ((file_exists($trash) || is_link($trash)) && !is_dir($trash)) {
+                $this->addPackageFilesystemError(
+                    $errors,
+                    t('The configured package trash path "%s" exists but is not a directory.', $trash)
+                );
+            } else {
+                if (!is_dir($trash)) {
+                    @mkdir($trash, $config->get('concrete.filesystem.permissions.directory'), true);
+                }
+                if (!is_dir($trash)) {
+                    $this->addPackageFilesystemError(
+                        $errors,
+                        t('Unable to create the package trash directory "%s". Check write permissions for the parent directory.', $trash)
+                    );
+                } elseif (!is_writable($trash)) {
+                    $this->addPackageFilesystemError(
+                        $errors,
+                        t('Unable to write to the package trash directory "%s".', $trash)
+                    );
+                }
+            }
+            if (!is_writable(DIR_PACKAGES)) {
+                $this->addPackageFilesystemError(
+                    $errors,
+                    t('Unable to move the package directory because the package installation directory "%s" is not writable.', DIR_PACKAGES)
+                );
+            }
+        }
+
+        return $errors;
+    }
+
+    private function addPackageFilesystemError(
+        ErrorList $errors,
+        string $message
+    ): void {
+        $username = $this->app->make(SystemUser::class)->getCurrentUserName();
+        if ($username === '') {
+            $username = t('unknown');
+        }
+
+        $errors->add(t(
+            '%1$s PHP process user: %2$s.',
+            $message,
+            $username
+        ));
     }
 
     /**
