@@ -46,6 +46,7 @@ class DownloadFileTest extends PageTestCase
             'PermissionAccessEntities',
             'PermissionAccessEntityGroups',
             'PermissionAccessList',
+            'PermissionAccessWorkflows',
             'PermissionKeyCategories',
             'PermissionKeys',
             'TreeNodeTypes',
