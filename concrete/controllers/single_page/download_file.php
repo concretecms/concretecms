@@ -28,6 +28,25 @@ class DownloadFile extends PageController
     }
 
     /**
+     * Skip starting the blocks of this page and of its global areas when the action is valid.
+     * Blocks that are displayed are started when they are rendered.
+     *
+     * @return bool|\Symfony\Component\HttpFoundation\Response
+     *
+     * @see \Concrete\Core\Page\Controller\PageController::validateRequest()
+     */
+    public function validateRequest()
+    {
+        if ($this->isValidControllerTask($this->action, $this->parameters)) {
+            $this->requestValidated = true;
+
+            return true;
+        }
+
+        return parent::validateRequest();
+    }
+
+    /**
      * @param int $fID File ID
      * @param null|int $rcID
      * @noinspection PhpDocMissingReturnTagInspection
