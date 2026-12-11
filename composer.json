@@ -54,7 +54,8 @@
         "PKSA-szz8-81wy-3x8z": "twig/twig is affected by CVE-2026-133768: Concrete doesn't use the Twig sandbox",
         "PKSA-v6ry-d7gg-9dnc": "twig/twig is affected by CVE-2026-133770: Concrete doesn't use the Twig sandbox",
         "PKSA-4m8w-st5d-6d84": "nesbot/carbon is affected by CVE-2026-140253: Concrete doesn't use CarbonInterval",
-        "PKSA-f7y1-63y2-26n7": "nesbot/carbon is affected by CVE-2026-141398: Concrete doesn't use isoFormat() nor translatedFormat()"
+        "PKSA-f7y1-63y2-26n7": "nesbot/carbon is affected by CVE-2026-141398: Concrete doesn't use isoFormat() nor translatedFormat()",
+        "PKSA-gxrx-sxdy-684f": "lcobucci/jwt is affected by GHSA-g3gx-p6xp-9gxq: Concrete doesn't verify ECDSA signatures"
       }
     }
   },
