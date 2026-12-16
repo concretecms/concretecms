@@ -23,6 +23,7 @@ class CreateBoardCommandHandler
         $board = new Board();
         $board->setSite($command->getSite());
         $board->setSortBy($command->getSortBy());
+        $board->setPermissionsModel($command->getPermissionsModel());
         $board->setBoardName($command->getName());
         $board->setTemplate($command->getTemplate());
         $this->entityManager->persist($board);

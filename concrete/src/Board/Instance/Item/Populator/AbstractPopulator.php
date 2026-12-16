@@ -62,13 +62,29 @@ abstract class AbstractPopulator implements PopulatorInterface
         return $datetime;
     }
 
+    /**
+     * Used when the board includes only the entries that guests can view.
+     * Populators that can't tell should return true, so that boards keep working.
+     *
+     * @param mixed $mixed
+     */
+    public function isObjectViewableByGuest($mixed): bool
+    {
+        return true;
+    }
+
     public function createItemsFromDataSource(
         Instance $instance,
         ConfiguredDataSource $configuredDataSource): array
     {
         $objects = $this->getDataObjects($instance, $configuredDataSource);
+        $board = $instance->getBoard();
+        $guestViewableOnly = $board && $board->includesOnlyGuestViewableEntries();
         $items = [];
         foreach ($objects as $object) {
+            if ($guestViewableOnly && !$this->isObjectViewableByGuest($object)) {
+                continue;
+            }
             $items[] = $this->createItemFromObject($configuredDataSource->getDataSource(), $object);
         }
         return $items;

@@ -57,6 +57,15 @@ class Add extends DashboardSitePageController
         
         return [$name, $template];
     }
+
+    protected function getRequestedPermissionsModel(): string
+    {
+        if ($this->request->request->get('permissionsModel') === Board::INCLUDE_GUEST_VIEWABLE_ENTRIES) {
+            return Board::INCLUDE_GUEST_VIEWABLE_ENTRIES;
+        }
+
+        return Board::INCLUDE_ALL_ENTRIES;
+    }
     
     public function submit()
     {
@@ -71,6 +80,7 @@ class Add extends DashboardSitePageController
                 $sortBy = $this->request->request->get('sortBy');
             }
             $command->setSortBy($sortBy);
+            $command->setPermissionsModel($this->getRequestedPermissionsModel());
             $command->setName($name);
             $command->setTemplate($template);
             $board = $this->executeCommand($command);

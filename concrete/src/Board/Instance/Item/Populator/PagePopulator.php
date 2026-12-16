@@ -3,6 +3,7 @@
 namespace Concrete\Core\Board\Instance\Item\Populator;
 
 use Concrete\Core\Board\Instance\Item\Data\DataInterface;
+use Concrete\Core\Board\Permissions\GuestViewChecker;
 use Concrete\Core\Board\Instance\Item\Data\PageData;
 use Concrete\Core\Entity\Board\DataSource\ConfiguredDataSource;
 use Concrete\Core\Entity\Board\Instance;
@@ -69,6 +70,14 @@ class PagePopulator extends AbstractPopulator
         $pagination->setMaxPerPage(100);
         return $pagination->getCurrentPageResults();
         */
+    }
+
+    /**
+     * @param Page $mixed
+     */
+    public function isObjectViewableByGuest($mixed): bool
+    {
+        return app(GuestViewChecker::class)->canGuestViewPage($mixed);
     }
 
     /**

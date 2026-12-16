@@ -2,6 +2,7 @@
 
 namespace Concrete\Core\Board\Command;
 
+use Concrete\Core\Entity\Board\Board;
 use Concrete\Core\Entity\Board\Template;
 use Concrete\Core\Entity\Site\Site;
 
@@ -18,6 +19,10 @@ trait BoardDetailsTrait
      */
     protected $sortBy = '';
 
+    /**
+     * @var string
+     */
+    protected $permissionsModel = Board::INCLUDE_ALL_ENTRIES;
 
     /**
      * @var Template
@@ -75,6 +80,16 @@ trait BoardDetailsTrait
     public function setSite(Site $site): void
     {
         $this->site = $site;
+    }
+
+    public function getPermissionsModel(): string
+    {
+        return $this->permissionsModel;
+    }
+
+    public function setPermissionsModel(string $permissionsModel): void
+    {
+        $this->permissionsModel = $permissionsModel;
     }
 
     /**

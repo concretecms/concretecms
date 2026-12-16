@@ -32,6 +32,9 @@ class ImportBoardsRoutine extends AbstractRoutine
                     $command = new CreateBoardCommand();
                     $command->setName((string) $b['name']);
                     $command->setSortBy((string) $b['sort']);
+                    if ((string) $b['permissions-model'] === Board::INCLUDE_GUEST_VIEWABLE_ENTRIES) {
+                        $command->setPermissionsModel(Board::INCLUDE_GUEST_VIEWABLE_ENTRIES);
+                    }
                     $command->setTemplate($template);
                     $board = $app->executeCommand($command);
 

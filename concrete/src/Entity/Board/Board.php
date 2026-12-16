@@ -28,6 +28,16 @@ class Board implements ObjectInterface, AssignableObjectInterface, \JsonSerializ
     const ORDER_BY_RELEVANT_DATE_DESC = 'relevant_date_desc';
     const ORDER_BY_RELEVANT_DATE_ASC = 'relevant_date_asc';
 
+    /**
+     * Include every entry returned by the data sources, regardless of its permissions.
+     */
+    const INCLUDE_ALL_ENTRIES = 'include_all_entries';
+
+    /**
+     * Include only the entries that the Guest group is allowed to view.
+     */
+    const INCLUDE_GUEST_VIEWABLE_ENTRIES = 'include_guest_viewable_entries';
+
     use PackageTrait;
 
     /**
@@ -72,6 +82,13 @@ class Board implements ObjectInterface, AssignableObjectInterface, \JsonSerializ
      * @ORM\Column(type="string", length=255, nullable=true)
      */
     protected $sortBy = self::ORDER_BY_RELEVANT_DATE_ASC;
+
+    /**
+     * One of the INCLUDE_ALL_ENTRIES or INCLUDE_GUEST_VIEWABLE_ENTRIES constants.
+     *
+     * @ORM\Column(type="string", length=64, nullable=false, options={"default": "include_all_entries"})
+     */
+    protected $permissionsModel = self::INCLUDE_ALL_ENTRIES;
 
     /**
      * @ORM\ManyToMany(targetEntity="Concrete\Core\Entity\Board\SlotTemplate")
@@ -254,6 +271,21 @@ class Board implements ObjectInterface, AssignableObjectInterface, \JsonSerializ
     public function setSortBy($sortBy)
     {
         $this->sortBy = $sortBy;
+    }
+
+    public function getPermissionsModel(): string
+    {
+        return $this->permissionsModel ?: self::INCLUDE_ALL_ENTRIES;
+    }
+
+    public function setPermissionsModel(string $permissionsModel): void
+    {
+        $this->permissionsModel = $permissionsModel;
+    }
+
+    public function includesOnlyGuestViewableEntries(): bool
+    {
+        return $this->getPermissionsModel() === self::INCLUDE_GUEST_VIEWABLE_ENTRIES;
     }
 
     /**

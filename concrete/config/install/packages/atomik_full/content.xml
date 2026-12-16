@@ -5,7 +5,7 @@
     </themes>
     <boards>
         <board name="Blog" template="blog" package="" uses-custom-template-subset="1"
-               sort="relevant_date_desc">
+               sort="relevant_date_desc" permissions-model="include_guest_viewable_entries">
             <datasources>
                 <datasource source="page" weight="0" name="Blog" day-interval-future="60" day-interval-past="356">
                     <configuration>

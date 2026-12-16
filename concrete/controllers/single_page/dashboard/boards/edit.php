@@ -39,6 +39,7 @@ class Edit extends Add
         if (is_object($board)) {
             $this->set('board', $board);
             $this->set('sortBy', $board->getSortBy());
+            $this->set('permissionsModel', $board->getPermissionsModel());
             $this->set('boardName', $board->getBoardName());
             $this->set('templateID', $board->getTemplate()->getID());
             $this->set('isSharedBoard', !$board->getSite());
@@ -85,6 +86,7 @@ class Edit extends Add
                 $sortBy = $this->request->request->get('sortBy');
             }
             $command->setSortBy($sortBy);
+            $command->setPermissionsModel($this->getRequestedPermissionsModel());
             $command->setName($name);
             $command->setTemplate($template);
             $board = $this->executeCommand($command);

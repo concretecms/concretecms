@@ -1,5 +1,7 @@
 <?php
 
+use Concrete\Core\Entity\Board\Board;
+
 defined('C5_EXECUTE') or die("Access Denied.");
 $buttonText = t("Add");
 /**
@@ -36,6 +38,26 @@ $buttonText = t("Add");
                 <?= $form->radio('sortBy', 'relevant_date_asc', ['id' => 'sort-by-date-asc']) ?>
                 <label class="form-check-label" for="sort-by-date-asc">
                     <?= t('Ascending Date.') . ' ' . t('(Only items from the future)') ?>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="control-label form-label">
+                <?= t('Permissions') ?>
+            </label>
+
+            <div class="form-check">
+                <?= $form->radio('permissionsModel', Board::INCLUDE_GUEST_VIEWABLE_ENTRIES, Board::INCLUDE_GUEST_VIEWABLE_ENTRIES, ['id' => 'permissions-model-guest-viewable']) ?>
+                <label class="form-check-label" for="permissions-model-guest-viewable">
+                    <?= t('Include only entries that guests can view.') ?>
+                </label>
+            </div>
+
+            <div class="form-check">
+                <?= $form->radio('permissionsModel', Board::INCLUDE_ALL_ENTRIES, Board::INCLUDE_GUEST_VIEWABLE_ENTRIES, ['id' => 'permissions-model-all']) ?>
+                <label class="form-check-label" for="permissions-model-all">
+                    <?= t('Include all entries, regardless of their permissions.') ?>
                 </label>
             </div>
         </div>

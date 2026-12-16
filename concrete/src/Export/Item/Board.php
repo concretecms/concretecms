@@ -23,6 +23,7 @@ class Board implements ItemInterface
         $node->addAttribute('package', $board->getPackageHandle());
         $node->addAttribute('uses-custom-template-subset', $board->hasCustomSlotTemplates() ? 1 : '');
         $node->addAttribute('sort', $board->getSortBy());
+        $node->addAttribute('permissions-model', $board->getPermissionsModel());
 
         $dataSources = $board->getDataSources();
         $dataSourcesNode = $node->addChild('datasources');

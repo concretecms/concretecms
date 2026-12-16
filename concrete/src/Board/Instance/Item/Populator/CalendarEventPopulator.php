@@ -3,6 +3,7 @@ namespace Concrete\Core\Board\Instance\Item\Populator;
 
 use Concrete\Core\Board\Instance\Item\Data\CalendarEventData;
 use Concrete\Core\Board\Instance\Item\Data\DataInterface;
+use Concrete\Core\Board\Permissions\GuestViewChecker;
 use Concrete\Core\Calendar\Event\EventOccurrenceList;
 use Concrete\Core\Entity\Board\DataSource\Configuration\CalendarEventConfiguration;
 use Concrete\Core\Entity\Board\DataSource\ConfiguredDataSource;
@@ -99,6 +100,17 @@ class CalendarEventPopulator extends AbstractPopulator
         }
         $thumbnail = $mixed->getAttribute($handle);
         return $thumbnail;
+    }
+
+    /**
+     * @param CalendarEventVersionOccurrence $mixed
+     */
+    public function isObjectViewableByGuest($mixed): bool
+    {
+        $event = $mixed->getEvent();
+        $calendar = $event ? $event->getCalendar() : null;
+
+        return $calendar instanceof Calendar && app(GuestViewChecker::class)->canGuestViewCalendar($calendar);
     }
 
     /**
