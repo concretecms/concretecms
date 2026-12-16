@@ -62,6 +62,27 @@ class AdvancedSearch extends AdvancedSearchController
         return $ep->canViewExpressEntries();
     }
 
+    /**
+     * Saving a preset writes to a list shared by every user of the entity, so viewing entries is not enough.
+     *
+     * @return bool
+     */
+    protected function canSavePreset()
+    {
+        $this->loadEntity();
+        $ep = new Checker($this->entity);
+        return (bool) $ep->canEditExpressEntries();
+    }
+
+    public function savePreset()
+    {
+        if (!$this->canSavePreset()) {
+            throw new \Exception(t('An error occurred while saving the search preset.'));
+        }
+
+        return parent::savePreset();
+    }
+
     public function view()
     {
         $this->loadEntity();
