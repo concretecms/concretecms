@@ -104,7 +104,7 @@
     "league/openid-connect-claims": "^1.1.0",
     "indigophp/hash-compat": "^1.1",
     "phpseclib/phpseclib": "^3.0",
-    "symfony/psr-http-message-bridge": "^2.0",
+    "symfony/psr-http-message-bridge": "2.3.1",
     "guzzlehttp/guzzle": "^7.8",
     "league/fractal": "^0.19.2",
     "league/pipeline": "^1.0",
@@ -124,7 +124,7 @@
     "tubalmartin/cssmin": "^4.1",
     "korvin/htmldiff-gh-fork": "^1.0.6",
     "zircote/swagger-php": "4.9.2",
-    "concretecms/dependency-patches": "^1.13.0",
+    "concretecms/dependency-patches": "^1.14.0",
     "twig/twig": "3.11.3|^3.31.1"
   },
   "provide": {
