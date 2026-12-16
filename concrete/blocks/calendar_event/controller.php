@@ -15,6 +15,7 @@ use Concrete\Core\Entity\Calendar\CalendarEventVersionOccurrence;
 use Concrete\Core\Feature\Features;
 use Concrete\Core\Feature\UsesFeatureInterface;
 use Concrete\Core\Page\Page;
+use Concrete\Core\Permission\Checker;
 use Concrete\Core\Url\SeoCanonical;
 use Concrete\Core\Utility\Service\Xml;
 use Doctrine\ORM\EntityManagerInterface;
@@ -254,7 +255,10 @@ class Controller extends BlockController implements UsesFeatureInterface
             if ($occurrence) {
                 $event = $occurrence->getEvent();
                 if ($event && $event->isApproved()) {
-                    return $occurrence;
+                    $calendar = $event->getCalendar();
+                    if ($calendar && (new Checker($calendar))->canViewCalendar()) {
+                        return $occurrence;
+                    }
                 }
             }
         }
