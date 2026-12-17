@@ -62,6 +62,8 @@ class CommandRegistry implements ApplicationAwareInterface
         Command\ClearCacheCommand::class,
         Command\InstallPackageCommand::class,
         Command\UninstallPackageCommand::class,
+        Command\IsPackageInstalledCommand::class,
+        Command\ListPackagesCommand::class,
         Command\UpdatePackageCommand::class,
         Command\InstallThemeCommand::class,
         Command\ActivateThemeCommand::class,
