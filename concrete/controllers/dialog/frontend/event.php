@@ -31,12 +31,37 @@ class Event extends BackendInterfaceController
                 throw new UserMessageException(t('Access Denied.'));
             }
             $occurrence = EventOccurrence::getByID($occurrence_id);
-            if (!$occurrence || $occurrence->getEvent()->getCalendar()->getID() !== $calendar->getID()) {
+            if (!$this->isOccurrenceViewable($occurrence, $calendar)) {
                 throw new UserMessageException(t('Invalid occurrence.'));
             }
             $this->set('occurrence', $occurrence);
             $this->set('blockController', $controller);
         }
+    }
+
+    /**
+     * An occurrence may only be shown if it belongs to the block's calendar
+     * and its event version is approved (published).
+     *
+     * @param \Concrete\Core\Entity\Calendar\CalendarEventVersionOccurrence|null $occurrence
+     * @param \Concrete\Core\Entity\Calendar\Calendar $calendar
+     *
+     * @return bool
+     */
+    protected function isOccurrenceViewable($occurrence, $calendar)
+    {
+        if (!$occurrence) {
+            return false;
+        }
+        if ($occurrence->getEvent()->getCalendar()->getID() !== $calendar->getID()) {
+            return false;
+        }
+        $version = $occurrence->getVersion();
+        if (!$version || !$version->isApproved()) {
+            return false;
+        }
+
+        return true;
     }
 
     protected function canAccess()
