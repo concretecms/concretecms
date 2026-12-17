@@ -196,6 +196,8 @@ class Process extends AbstractController
         if (!$b || $b->isError()) {
             throw new UserMessageException(t('Unable to find the block specified.'));
         }
+        // The block may live anywhere: make sure the current user can view it in its real context.
+        $b = $this->getViewableSourceBlock($this->app->make(Connection::class), (int) $b->getBlockID());
         $p = Pile::getDefault();
 
         $p->add($b);
