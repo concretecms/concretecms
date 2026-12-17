@@ -195,6 +195,7 @@ define('CONFIG_ORM_METADATA_APPLICATION', CONFIG_ORM_METADATA_BASE . '.applicati
 const FILENAME_BLOCK_VIEW = 'view.php';
 const FILENAME_BLOCK_COMPOSER = 'composer.php';
 const FILENAME_BLOCK_VIEW_SCRAPBOOK = 'scrapbook.php';
+const FILENAME_BLOCK_VIEW_EDIT_MODE = 'edit_mode.php';
 const FILENAME_BLOCK_ADD = 'add.php';
 const FILENAME_BLOCK_EDIT = 'edit.php';
 const FILENAME_BLOCK_ICON = 'icon.png';

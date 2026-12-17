@@ -73,15 +73,45 @@ class BlockViewTemplate
     }
 
 
-    protected function computeView()
+    /**
+     * Get the template to be rendered instead of the view when the page is in edit mode.
+     * When using a custom template that's a directory, we first look for the edit mode template in that directory.
+     *
+     * @return string|null NULL if the block doesn't provide a template for the edit mode
+     *
+     * @since 9.5.9
+     */
+    public function getEditModeTemplate(): ?string
     {
-        $bFilename = $this->bFilename ?? '';
-        $obj = $this->obj;
+        $locator = $this->createFileLocator();
+        $templateLocator = new TemplateVariantLocator($locator);
+        $blockDirectory = DIRNAME_BLOCKS . '/' . $this->obj->getBlockTypeHandle();
+        $candidates = [];
+        $bFilename = $this->getNormalizedBlockFilename();
+        if ($bFilename !== '') {
+            $record = $locator->getRecord($blockDirectory . '/' . DIRNAME_BLOCK_TEMPLATES . '/' . $bFilename);
+            if ($record->exists() && is_dir($record->getFile())) {
+                $candidates[] = $blockDirectory . '/' . DIRNAME_BLOCK_TEMPLATES . '/' . $bFilename . '/' . FILENAME_BLOCK_VIEW_EDIT_MODE;
+            }
+        }
+        $candidates[] = $blockDirectory . '/' . FILENAME_BLOCK_VIEW_EDIT_MODE;
+        foreach ($candidates as $candidate) {
+            $record = $templateLocator->getRecord($candidate);
+            if ($record && $record->exists()) {
+                return $record->getFile();
+            }
+        }
 
+        return null;
+    }
+
+    protected function createFileLocator(): FileLocator
+    {
+        $obj = $this->obj;
         /**
          * @var $locator FileLocator
          */
-        $locator = \Core::make(FileLocator::class);
+        $locator = app(FileLocator::class);
         if (is_object($this->theme)) {
             $locator->addLocation(new FileLocator\ThemeLocation($this->theme));
         }
@@ -89,12 +119,27 @@ class BlockViewTemplate
             $locator->addLocation(new FileLocator\PackageLocation($obj->getPackageHandle(), true));
         }
         $locator->addLocation(new FileLocator\AllPackagesLocation($this->getPackageList()));
-        $templateLocator = new TemplateVariantLocator($locator);
 
+        return $locator;
+    }
+
+    protected function getNormalizedBlockFilename(): string
+    {
+        $bFilename = (string) $this->bFilename;
         // if we've passed in "templates/" as the first part, we strip that off.
-        if (strpos($bFilename, 'templates/') === 0) {
+        if (str_starts_with($bFilename, 'templates/')) {
             $bFilename = substr($bFilename, 10);
         }
+
+        return $bFilename;
+    }
+
+    protected function computeView()
+    {
+        $obj = $this->obj;
+        $locator = $this->createFileLocator();
+        $templateLocator = new TemplateVariantLocator($locator);
+        $bFilename = $this->getNormalizedBlockFilename();
 
         if ($bFilename) {
             // Use case a - bFilename that is a template file
@@ -162,7 +207,7 @@ class BlockViewTemplate
     public function setBlockCustomRender($renderFilename)
     {
         // if we've passed in "templates/" as the first part, we strip that off.
-        if (strpos($renderFilename, 'templates/') === 0) {
+        if (str_starts_with($renderFilename, 'templates/')) {
             $bFilename = substr($renderFilename, 10);
             $this->setBlockCustomTemplate($bFilename);
         } else {
