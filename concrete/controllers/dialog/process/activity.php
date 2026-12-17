@@ -3,10 +3,10 @@
 namespace Concrete\Controller\Dialog\Process;
 
 use Concrete\Controller\Backend\UserInterface as BackendInterfaceController;
+use Concrete\Core\Command\Process\ProcessAccessChecker;
 use Concrete\Core\Entity\Command\Process;
 use Concrete\Core\Notification\Events\Traits\SubscribeToProcessTopicsTrait;
-use Concrete\Core\Page\Page;
-use Concrete\Core\Permission\Checker;
+use Concrete\Core\User\User;
 use Doctrine\ORM\EntityManager;
 
 class Activity extends BackendInterfaceController
@@ -18,21 +18,21 @@ class Activity extends BackendInterfaceController
 
     protected function canAccess()
     {
+        $user = $this->app->make(User::class);
+        if (!$user->isRegistered()) {
+            return false;
+        }
         $token = $this->app->make('token');
         return $token->validate('view_activity', $this->request->attributes->get('viewToken'));
     }
 
     public function view()
     {
-        $page = Page::getByPath('/dashboard/system/automation/activity');
+        $user = $this->app->make(User::class);
+        $accessChecker = $this->app->make(ProcessAccessChecker::class);
+        $showManageActivityButton = $accessChecker->canManageActivity($user);
         $processes = $this->app->make(EntityManager::class)->getRepository(Process::class)->findRunning();
-        $showManageActivityButton = false;
-        if ($page && !$page->isError()) {
-            $checker = new Checker($page);
-            if ($checker->canViewPage()) {
-                $showManageActivityButton = true;
-            }
-        }
+        $processes = $accessChecker->filterVisible($processes, $user, $showManageActivityButton);
         $this->set('processes', $processes);
         $this->set('showManageActivityButton', $showManageActivityButton);
         $this->subscribeToProcessTopicsIfNotificationEnabled();
