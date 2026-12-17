@@ -2,6 +2,7 @@
 
 namespace Concrete\Controller\Permissions\Categories\TaskHandlers;
 
+use Concrete\Core\Cache\Page\PageCache;
 use Concrete\Core\Controller\Controller;
 use Concrete\Core\Error\UserMessageException;
 use Concrete\Core\Http\ResponseFactoryInterface;
@@ -69,6 +70,20 @@ class Page extends Controller implements TaskHandlerInterface
     }
 
     /**
+     * Remove the given pages from the full page cache, so that cached copies
+     * are not served after their permissions change.
+     *
+     * @param \Concrete\Core\Page\Page[] $pages
+     */
+    protected function purgeFullPageCache(array $pages): void
+    {
+        $library = PageCache::getLibrary();
+        foreach ($pages as $c) {
+            $library->purge($c);
+        }
+    }
+
+    /**
      * @param \Concrete\Core\Page\Page[] $pages
      */
     protected function addAccessEntity(array $pages, array $options): ?Response
@@ -91,6 +106,7 @@ class Page extends Controller implements TaskHandlerInterface
             }
             $pa->addListItem($pe, $pd, $options['accessType']);
         }
+        $this->purgeFullPageCache($pages);
 
         return $this->app->make(ResponseFactoryInterface::class)->json(true);
     }
@@ -107,6 +123,7 @@ class Page extends Controller implements TaskHandlerInterface
             $pa = Access::getByID($options['paID'], $pk);
             $pa->removeListItem($pe);
         }
+        $this->purgeFullPageCache($pages);
 
         return $this->app->make(ResponseFactoryInterface::class)->json(true);
     }
@@ -129,6 +146,7 @@ class Page extends Controller implements TaskHandlerInterface
                     }
                 }
             }
+            $this->purgeFullPageCache($pages);
         }
 
         return $this->app->make(ResponseFactoryInterface::class)->json(true);

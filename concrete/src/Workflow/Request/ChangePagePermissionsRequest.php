@@ -104,6 +104,7 @@ class ChangePagePermissionsRequest extends PageRequest
             }
         }
         $c->refreshCache();
+        $this->purgeFullPageCache($c);
         $wpr = new WorkflowProgressResponse();
         $wpr->setWorkflowProgressResponseURL(\URL::to($c));
 

@@ -1,6 +1,7 @@
 <?php
 namespace Concrete\Core\Workflow\Request;
 
+use Concrete\Core\Cache\Page\PageCache;
 use Concrete\Core\Workflow\Workflow;
 use HtmlObject\Element;
 use Page;
@@ -71,5 +72,16 @@ abstract class PageRequest extends Request
         return $span;
     }
 
-
+    /**
+     * Remove the page from the full page cache, so that a cached copy is not
+     * served once the page's permissions have changed.
+     *
+     * @param \Concrete\Core\Page\Page|null $c
+     */
+    protected function purgeFullPageCache($c)
+    {
+        if (is_object($c) && !$c->isError()) {
+            PageCache::getLibrary()->purge($c);
+        }
+    }
 }

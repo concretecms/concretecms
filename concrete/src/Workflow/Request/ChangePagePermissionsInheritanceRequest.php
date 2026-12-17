@@ -75,6 +75,7 @@ class ChangePagePermissionsInheritanceRequest extends PageRequest
                 $c->setPermissionsToManualOverride();
                 break;
         }
+        $this->purgeFullPageCache($c);
         $wpr = new WorkflowProgressResponse();
         $wpr->setWorkflowProgressResponseURL(\URL::to($c));
 
