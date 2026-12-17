@@ -3,23 +3,19 @@ defined('C5_EXECUTE') or die('Access Denied.');
 
 use Concrete\Core\Url\Url;
 use Concrete\Core\Localization\Localization;
-use Concrete\Core\Page\Page;
 
 /** @var string $youtubeDomain */
 
 $responsiveClass = 'youtubeBlockResponsive16by9';
-$sizeDisabled = '';
 $lazyLoadAttribute = '';
 $sizeargs = null;
 $sizing = $sizing ?? null;
 $videoID = $videoID ?? '';
 $bID = $bID ?? 0; // This should always be set but just incase
-$c = Page::getCurrentPage();
 if (!empty($vWidth) && !empty($vHeight)) {
     $vWidth = (int) $vWidth;
     $vHeight = (int) $vHeight;
     $sizeargs = 'width="' . $vWidth . '" height="' . $vHeight . '"';
-    $sizeDisabled = 'style="width:' . $vWidth . 'px; height:' . $vHeight . 'px"';
     $responsiveClass = '';
 } elseif ($sizing == '4:3') {
     $responsiveClass = 'youtubeBlockResponsive4by3';
@@ -92,20 +88,10 @@ $source->getPath()->set(['embed', $videoID]);
 // Get rid of the `http:` at the beginning of the url
 $source = substr((string) $source, 5);
 
-if (is_object($c) && $c->isEditMode()) {
-    $loc = Localization::getInstance();
-    $loc->pushActiveContext(Localization::CONTEXT_UI); ?>
-    <div class="ccm-edit-mode-disabled-item youtubeBlock <?php echo $responsiveClass; ?>" <?php echo $sizeDisabled; ?>>
-        <div><?= t('YouTube Video disabled in edit mode.'); ?></div>
-    </div>
-    <?php
-    $loc->popActiveContext();
-} else { ?>
-    <div id="youtube<?= $bID; ?>" class="youtubeBlock <?php echo $responsiveClass; ?>">
-        <iframe class="youtube-player" <?php echo $sizeargs; ?> <?php echo $title ? 'title="' . h($title) . '"' : ''; ?>
-            src="<?= $source ?>"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="autoplay" allowfullscreen <?= $lazyLoadAttribute; ?>></iframe>
-    </div>
-    <?php
-}
+?>
+<div id="youtube<?= $bID; ?>" class="youtubeBlock <?php echo $responsiveClass; ?>">
+    <iframe class="youtube-player" <?php echo $sizeargs; ?> <?php echo $title ? 'title="' . h($title) . '"' : ''; ?>
+        src="<?= $source ?>"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="autoplay" allowfullscreen <?= $lazyLoadAttribute; ?>></iframe>
+</div>

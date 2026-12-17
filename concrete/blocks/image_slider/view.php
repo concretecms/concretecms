@@ -1,29 +1,6 @@
 <?php defined('C5_EXECUTE') or die("Access Denied.");
 $navigationTypeText = (0 == $navigationType) ? 'arrows' : 'pages';
-$c = Page::getCurrentPage();
-if ($c && $c->isEditMode()) {
-    $loc = Localization::getInstance();
-    $loc->pushActiveContext(Localization::CONTEXT_UI); ?>
-    <div class="ccm-edit-mode-disabled-item" style="<?php echo isset($width) ? "width: $width;" : ''; ?><?php echo isset($height) ? "height: $height;" : ''; ?>">
-        <i style="font-size:40px; margin-bottom:20px; display:block;" class="fas fa-image" aria-hidden="true"></i>
-        <div style="padding: 40px 0px 40px 0px"><?php echo t('Image Slider disabled in edit mode.'); ?>
-			<div style="margin-top: 15px; font-size:9px;">
-				<i class="fas fa-circle" aria-hidden="true"></i>
-				<?php if (count($rows) > 0) {
-        ?>
-					<?php foreach (array_slice($rows, 1) as $row) {
-            ?>
-						<i class="fas fa-circle" aria-hidden="true"></i>
-						<?php
-        }
-    } ?>
-			</div>
-        </div>
-    </div>
-    <?php
-    $loc->popActiveContext();
-} else {
-    ?>
+?>
 <script>
 $(document).ready(function(){
     $(function () {
@@ -124,5 +101,3 @@ $(document).ready(function(){
 
     </div>
 </div>
-<?php
-} ?>
