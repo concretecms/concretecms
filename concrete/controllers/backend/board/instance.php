@@ -81,7 +81,8 @@ class Instance extends AbstractController
 
         if ($instance) {
             $checker = new Checker($instance);
-            if ($checker->canEditBoardInstanceSlot((int) $this->request->request->get('slot'))) {
+            if ($checker->canEditBoardInstanceSlot((int) $this->request->request->get('slot'))
+                && $this->instanceContainsBlock($instance, $this->request->request->get('bID'))) {
                 $command = new PinSlotToBoardCommand();
                 $command->setBlockID($this->request->request->get('bID'));
                 $command->setInstance($instance);
@@ -121,5 +122,33 @@ class Instance extends AbstractController
         }
 
         throw new Exception(t('Access Denied.'));
+    }
+
+    /**
+     * Only blocks that already belong to this board instance (generated items or its own rules) may be pinned.
+     *
+     * @param InstanceEntity $instance
+     * @param mixed $bID
+     *
+     * @return bool
+     */
+    protected function instanceContainsBlock(InstanceEntity $instance, $bID): bool
+    {
+        if (!is_scalar($bID) || !preg_match('/^[1-9][0-9]*$/', (string) $bID)) {
+            return false;
+        }
+        $bID = (int) $bID;
+        foreach ($instance->getSlots() ?: [] as $instanceSlot) {
+            if ((int) $instanceSlot->getBlockID() === $bID) {
+                return true;
+            }
+        }
+        foreach ($instance->getRules() ?: [] as $rule) {
+            if ((int) $rule->getBlockID() === $bID) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
