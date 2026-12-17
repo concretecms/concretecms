@@ -88,8 +88,13 @@ class Controller extends BlockController implements TrackableInterface, UsesFeat
     public function getSearchableContent()
     {
         $searchableContent = '';
-        $stack = Stack::getByID($this->stID);
-        if (is_object($stack)) {
+        // Only index the approved version of the stack: this is what visitors see (see view.php).
+        $stack = $this->getStackVersion($this->stID, 'ACTIVE');
+        if (is_object($stack) && !$stack->isError()) {
+            $version = $stack->getVersionObject();
+            if (!is_object($version) || !$version->isApproved()) {
+                return $searchableContent;
+            }
             $blocks = $stack->getBlocks();
             if (!empty($blocks)) {
                 foreach ($blocks as $block) {
@@ -372,6 +377,19 @@ class Controller extends BlockController implements TrackableInterface, UsesFeat
                 }
             }
         }
+    }
+
+    /**
+     * Load a specific version of a stack.
+     *
+     * @param int|null $stID
+     * @param string|int $cvID
+     *
+     * @return \Concrete\Core\Page\Page|Stack|false|null
+     */
+    protected function getStackVersion($stID, $cvID)
+    {
+        return Stack::getByID($stID, $cvID);
     }
 
     /**
