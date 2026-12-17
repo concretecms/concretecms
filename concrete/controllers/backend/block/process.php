@@ -6,6 +6,7 @@ use Concrete\Core\Area\Area;
 use Concrete\Core\Block\Block;
 use Concrete\Core\Block\BlockType\BlockType;
 use Concrete\Core\Controller\AbstractController;
+use Concrete\Core\Database\Connection\Connection;
 use Concrete\Core\Error\UserMessageException;
 use Concrete\Core\Http\ResponseFactoryInterface;
 use Concrete\Core\Page\Page;
@@ -62,12 +63,26 @@ class Process extends AbstractController
         }
 
         if ($isStackBlock) {
-            $b = Block::getByID($stackBlockID);
+            // The source block must live in a stack, and must be viewable in that stack's context.
+            $location = $this->findBlockLocation($this->app->make(Connection::class), (int) $stackBlockID);
+            $stack = $location ? Stack::getByID($location['cID']) : null;
+            if (!$stack || $stack->isError()) {
+                throw new UserMessageException(t('Unable to find the specified block'));
+            }
+            $b = Block::getByID((int) $stackBlockID, $stack, $location['arHandle']);
+            if (!$b || !(new Checker($b))->canViewBlock()) {
+                throw new UserMessageException(t('Access Denied'));
+            }
         } else if ($isOrphanedBlock) {
-            $b = Block::getByID($orphanedBlockID);
+            // The orphaned block must belong to the destination page itself.
+            $location = $this->findBlockLocation($this->app->make(Connection::class), (int) $orphanedBlockID, (int) $c->getCollectionID());
+            if (!$location) {
+                throw new UserMessageException(t('Unable to find the specified block'));
+            }
+            $b = Block::getByID((int) $orphanedBlockID, $c, $location['arHandle']);
         } else {
             $pc = PileContent::get($pcID);
-            if (!$pc || $pc->isError() || $pc->getItemType() !== 'BLOCK') {
+            if (!$pc || $pc->isError() || $pc->getItemType() !== 'BLOCK' || !$pc->getPile()->isMyPile()) {
                 throw new UserMessageException(t('Unable to find the specified block'));
             }
             $b = Block::getByID($pc->getItemID());
@@ -209,5 +224,34 @@ class Process extends AbstractController
         $pileContent->delete();
 
         return $this->app->make(ResponseFactoryInterface::class)->json(true);
+    }
+
+    /**
+     * Find the collection and area a block actually lives in (most recent version first).
+     *
+     * @param \Concrete\Core\Database\Connection\Connection $db
+     * @param int $bID
+     * @param int|null $cID if specified, only look for the block in this collection
+     *
+     * @return array|null array with keys 'cID' (int) and 'arHandle' (string), or null if not found
+     */
+    private function findBlockLocation(Connection $db, int $bID, ?int $cID = null): ?array
+    {
+        if ($bID <= 0) {
+            return null;
+        }
+        $sql = 'SELECT cID, arHandle FROM CollectionVersionBlocks WHERE bID = ?';
+        $params = [$bID];
+        if ($cID !== null) {
+            $sql .= ' AND cID = ?';
+            $params[] = $cID;
+        }
+        $sql .= ' ORDER BY cvID DESC LIMIT 1';
+        $row = $db->fetchAssoc($sql, $params);
+        if (!$row) {
+            return null;
+        }
+
+        return ['cID' => (int) $row['cID'], 'arHandle' => (string) $row['arHandle']];
     }
 }
