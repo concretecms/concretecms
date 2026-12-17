@@ -85,7 +85,8 @@ class Process extends AbstractController
             if (!$pc || $pc->isError() || $pc->getItemType() !== 'BLOCK' || !$pc->getPile()->isMyPile()) {
                 throw new UserMessageException(t('Unable to find the specified block'));
             }
-            $b = Block::getByID($pc->getItemID());
+            // The clipboard item may reference any block: check it in its real context.
+            $b = $this->getViewableSourceBlock($this->app->make(Connection::class), (int) $pc->getItemID());
         }
 
         if (!$b) {
@@ -224,6 +225,37 @@ class Process extends AbstractController
         $pileContent->delete();
 
         return $this->app->make(ResponseFactoryInterface::class)->json(true);
+    }
+
+    /**
+     * Load a block in the collection/area it actually lives in, and make sure the current user can view it there.
+     *
+     * @param \Concrete\Core\Database\Connection\Connection $db
+     * @param int $bID
+     *
+     * @throws \Concrete\Core\Error\UserMessageException
+     *
+     * @return \Concrete\Core\Block\Block
+     */
+    private function getViewableSourceBlock(Connection $db, int $bID)
+    {
+        $location = $this->findBlockLocation($db, $bID);
+        if (!$location) {
+            throw new UserMessageException(t('Access Denied'));
+        }
+        $sourcePage = Page::getByID($location['cID']);
+        if (!$sourcePage || $sourcePage->isError()) {
+            throw new UserMessageException(t('Access Denied'));
+        }
+        if ($sourcePage->getPageTypeHandle() !== STACKS_PAGE_TYPE && !(new Checker($sourcePage))->canViewPage()) {
+            throw new UserMessageException(t('Access Denied'));
+        }
+        $b = Block::getByID($bID, $sourcePage, $location['arHandle']);
+        if (!$b || $b->isError() || !(new Checker($b))->canViewBlock()) {
+            throw new UserMessageException(t('Access Denied'));
+        }
+
+        return $b;
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Concrete\Tests\Controller\Backend;
 
 use Concrete\Controller\Backend\Block\Process;
 use Concrete\Core\Database\Connection\Connection;
+use Concrete\Core\Error\UserMessageException;
 use Concrete\Tests\TestCase;
 
 class BlockProcessAliasTest extends TestCase
@@ -18,6 +19,16 @@ class BlockProcessAliasTest extends TestCase
         $method->setAccessible(true);
 
         return $method->invoke($controller, $db, $bID, $cID);
+    }
+
+    private function callGetViewable(Connection $db, int $bID)
+    {
+        $class = new \ReflectionClass(Process::class);
+        $controller = $class->newInstanceWithoutConstructor();
+        $method = $class->getMethod('getViewableSourceBlock');
+        $method->setAccessible(true);
+
+        return $method->invoke($controller, $db, $bID);
     }
 
     public function testOrphanedLookupIsRestrictedToDestinationPage()
@@ -58,5 +69,26 @@ class BlockProcessAliasTest extends TestCase
 
         $this->assertNull($this->callFind($db, 0));
         $this->assertNull($this->callFind($db, -5, 279));
+    }
+
+    public function testClipboardBlockWithoutKnownLocationIsDenied()
+    {
+        $db = $this->createMock(Connection::class);
+        $db->expects($this->once())
+            ->method('fetchAssoc')
+            ->with($this->logicalNot($this->stringContains('AND cID')), [160])
+            ->willReturn(false);
+
+        $this->expectException(UserMessageException::class);
+        $this->callGetViewable($db, 160);
+    }
+
+    public function testClipboardBlockWithInvalidIDIsDenied()
+    {
+        $db = $this->createMock(Connection::class);
+        $db->expects($this->never())->method('fetchAssoc');
+
+        $this->expectException(UserMessageException::class);
+        $this->callGetViewable($db, 0);
     }
 }
