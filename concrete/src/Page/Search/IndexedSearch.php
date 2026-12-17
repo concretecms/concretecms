@@ -2,7 +2,9 @@
 namespace Concrete\Core\Page\Search;
 
 use Concrete\Core\Cache\Cache;
-use Concrete\Core\Page\Page;
+use Concrete\Core\Permission\Checker;
+use Concrete\Core\Permission\Key\Key;
+use Concrete\Core\Permission\Response\BlockResponse;
 use Concrete\Core\Search\Index\IndexManagerInterface;
 use Concrete\Core\Support\Facade\Application;
 use Concrete\Core\Utility\SearchIndexContentSanitizer;
@@ -126,6 +128,11 @@ class IndexedSearch
                 if (!is_object($b)) {
                     continue;
                 }
+                // The search index is shared by all visitors: never index blocks guests cannot view.
+                if (!$this->canGuestsViewBlock($b)) {
+                    unset($b);
+                    continue;
+                }
                 $bi = $b->getInstance();
                 if (method_exists($bi, 'getSearchableContent')) {
                     $searchableContent = $this->sanitizeSearchableContent((string) $bi->getSearchableContent());
@@ -148,6 +155,25 @@ class IndexedSearch
         }
 
         return $text;
+    }
+
+    /**
+     * @param \Concrete\Core\Block\Block $b
+     *
+     * @return bool
+     */
+    protected function canGuestsViewBlock($b): bool
+    {
+        if (!Key::getByHandle('view_block')) {
+            // Permission keys not installed (e.g. bare test databases).
+            return true;
+        }
+        $response = (new Checker($b))->getResponseObject();
+        if (!$response instanceof BlockResponse) {
+            return false;
+        }
+
+        return (bool) $response->canGuestsViewThisBlock();
     }
 
     protected function sanitizeSearchableContent(string $content): string
