@@ -454,12 +454,20 @@ class Feed
                 $content = $p->getCollectionDescription();
                 break;
             case 'A':
-                $a = new \Area($this->getAreaHandleToDisplay());
+                $a = $this->getFeedAreaObject();
                 $blocks = $a->getAreaBlocksArray($p);
+                // RSS readers are anonymous: honor the area's View Area permission for guests
+                if ($this->checkPagePermissions && !$this->canGuestViewFeedObject('view_area', $a)) {
+                    $blocks = [];
+                }
                 $r = Request::getInstance();
                 $r->setCurrentPage($p);
                 ob_start();
                 foreach ($blocks as $b) {
+                    // RSS readers are anonymous: honor each block's View Block permission for guests
+                    if ($this->checkPagePermissions && !$this->canGuestViewFeedObject('view_block', $b)) {
+                        continue;
+                    }
                     $bv = new BlockView($b);
                     $bv->render('view');
                 }
@@ -474,6 +482,40 @@ class Feed
         }
 
         return $content;
+    }
+
+    /**
+     * @return \Concrete\Core\Area\Area
+     */
+    protected function getFeedAreaObject()
+    {
+        return new \Area($this->getAreaHandleToDisplay());
+    }
+
+    /**
+     * Check whether the Guest group is granted the given permission on an object
+     * (authentication won't work with RSS feeds, so we check for guests only).
+     *
+     * @param string $permissionKeyHandle
+     * @param \Concrete\Core\Permission\ObjectInterface $object
+     *
+     * @return bool
+     */
+    protected function canGuestViewFeedObject($permissionKeyHandle, $object)
+    {
+        $pk = \Concrete\Core\Permission\Key\Key::getByHandle($permissionKeyHandle);
+        if (!is_object($pk)) {
+            return false;
+        }
+        $guest = \Group::getByID(GUEST_GROUP_ID);
+        $access = GroupEntity::getOrCreate($guest);
+        $pk->setPermissionObject($object);
+        $pa = $pk->getPermissionAccessObject();
+        if (!is_object($pa)) {
+            return false;
+        }
+
+        return $pa->validateAccessEntities([$access]);
     }
 
     /**
