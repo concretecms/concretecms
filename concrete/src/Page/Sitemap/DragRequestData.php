@@ -521,7 +521,82 @@ class DragRequestData
             return count($this->getOriginalPages()) === 1 ? t("The page doesn't have any child pages.") : t("The pages don't have any child pages.");
         }
 
+        return $this->whyCantCopyDescendants();
+    }
+
+    /**
+     * Get the reason why the descendants of the original pages can't be copied.
+     * Every descendant that would be copied must be viewable and copyable by the current user,
+     * and its page type must be allowed under the page it will be copied beneath.
+     *
+     * @return string empty string if the operation CAN be performed
+     */
+    protected function whyCantCopyDescendants()
+    {
+        foreach ($this->getOriginalPages() as $originalPage) {
+            $originalPageID = $originalPage->getCollectionID();
+            foreach ($this->getDescendantPageRows($originalPage) as $row) {
+                $page = $this->getPageByID($row['cID']);
+                if (!$page || $page->isError()) {
+                    return t('Error loading the original page.');
+                }
+                $pageChecker = $this->getPageChecker($page);
+                if (!$pageChecker->canRead() || !$pageChecker->canMoveOrCopyPage()) {
+                    return t('You don\'t have the permission copy the page "%s".', $page->getCollectionName());
+                }
+                if ($this->isCopyChildrenOnly() && $row['cParentID'] == $originalPageID) {
+                    $parentPage = $this->getDestinationPage();
+                } else {
+                    $parentPage = $this->getPageByID($row['cParentID']);
+                    if (!$parentPage || $parentPage->isError()) {
+                        return t('Error loading the original page.');
+                    }
+                }
+                $parentPageChecker = $this->getPageChecker($parentPage);
+                if ($page->isExternalLink()) {
+                    $canAdd = $parentPageChecker->canAddExternalLink();
+                } else {
+                    $canAdd = $parentPageChecker->canAddSubpage($page->getPageTypeObject());
+                }
+                if (!$canAdd) {
+                    return t('You do not have sufficient privileges to copy the page "%1$s" under "%2$s".', $page->getCollectionName(), $parentPage->getCollectionName());
+                }
+            }
+        }
+
         return '';
+    }
+
+    /**
+     * Get the data of all the descendants of a page (the page itself is not included).
+     *
+     * @param \Concrete\Core\Page\Page $originalPage
+     *
+     * @return array
+     */
+    protected function getDescendantPageRows(Page $originalPage)
+    {
+        return $originalPage->populateRecursivePages([], ['cID' => $originalPage->getCollectionID()], $originalPage->getCollectionParentID(), 0, false);
+    }
+
+    /**
+     * @param int $cID
+     *
+     * @return \Concrete\Core\Page\Page|null
+     */
+    protected function getPageByID($cID)
+    {
+        return Page::getByID($cID);
+    }
+
+    /**
+     * @param \Concrete\Core\Page\Page $page
+     *
+     * @return \Concrete\Core\Permission\Checker
+     */
+    protected function getPageChecker($page)
+    {
+        return new Checker($page);
     }
 
     /**
