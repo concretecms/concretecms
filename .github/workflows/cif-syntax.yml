@@ -10,6 +10,8 @@ jobs:
   check-cif-syntax:
     name: Check
     runs-on: ubuntu-latest
+    # Optional: the concrete-cif schema release can lag behind CIF changes in core
+    continue-on-error: true
     steps:
       -
         name: Checkout
