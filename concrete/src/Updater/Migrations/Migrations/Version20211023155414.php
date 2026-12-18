@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Concrete\Core\Updater\Migrations\Migrations;
 
+use Concrete\Core\Foundation\Serializer\SafeClassUnserializerTrait;
 use Concrete\Core\StyleCustomizer\Style\Legacy\ColorStyle;
 use Concrete\Core\StyleCustomizer\Style\FontFamilyStyle;
 use Concrete\Core\StyleCustomizer\Style\FontStyleStyle;
@@ -32,6 +33,7 @@ use Concrete\Core\Updater\Migrations\RepeatableMigrationInterface;
 
 final class Version20211023155414 extends AbstractMigration implements RepeatableMigrationInterface
 {
+    use SafeClassUnserializerTrait;
 
     private function cleanDataArray($data)
     {
@@ -166,7 +168,12 @@ final class Version20211023155414 extends AbstractMigration implements Repeatabl
             if (count($legacyValues) > 0) {
                 $this->output(t('Found %s values', count($legacyValues)));
                 foreach ($legacyValues as $legacyValue) {
-                    $legacyValueValue = unserialize($legacyValue['value']);
+                    // Only build legacy style values: a tampered row must not be able to instantiate arbitrary classes
+                    $legacyValueValue = static::safeUnserializeObject($legacyValue['value'], ValueInterface::class);
+                    if ($legacyValueValue === false) {
+                        $this->output(t('Style value %s is not a valid legacy style value. Skipping...', $legacyValue['scvID']));
+                        continue;
+                    }
                     // This will turn the legacy value into a value object, but it's not in the format we can use
                     // So let's turn that value object into an array we can work with
                     // Yes, I know this is a huge hack.

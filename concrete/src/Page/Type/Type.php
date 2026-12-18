@@ -14,6 +14,7 @@ use Concrete\Core\Permission\AssignableObjectTrait;
 use Concrete\Core\Permission\Key\Key;
 use Loader;
 use Concrete\Core\Foundation\ConcreteObject;
+use Concrete\Core\Foundation\Serializer\SafeClassUnserializerTrait;
 use PageTemplate;
 use PermissionKey;
 use Concrete\Core\Permission\Access\Access as PermissionAccess;
@@ -44,6 +45,7 @@ class Type extends ConcreteObject implements \Concrete\Core\Permission\ObjectInt
     protected $ptDefaultThemeID = 0;
 
     use AssignableObjectTrait;
+    use SafeClassUnserializerTrait;
 
     public function getPageTypeID()
     {
@@ -1086,7 +1088,8 @@ class Type extends ConcreteObject implements \Concrete\Core\Permission\ObjectInt
         if (is_array($r) && isset($r['ptID']) && $r['ptID']) {
             $cm = new static();
             $cm->setPropertiesFromArray($r);
-            $cm->ptPublishTargetObject = $r['ptPublishTargetObject'] ? unserialize($r['ptPublishTargetObject']) : null;
+            // Only build the publish target if it is a publish target configuration (or a subclass of it)
+            $cm->ptPublishTargetObject = $r['ptPublishTargetObject'] ? (static::safeUnserializeObject($r['ptPublishTargetObject'], PageTypePublishTargetConfiguration::class) ?: null) : null;
             $cache->save($item->set($cm));
 
             return $cm;

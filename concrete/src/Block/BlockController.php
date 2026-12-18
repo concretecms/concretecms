@@ -435,8 +435,19 @@ class BlockController extends \Concrete\Core\Controller\AbstractController
     protected function load()
     {
         if ($this->btTable) {
+            $record = null;
             if ($this->btCacheBlockRecord && $this->btCachedBlockRecord && Config::get('concrete.cache.blocks')) {
-                $this->record = unserialize(base64_decode($this->btCachedBlockRecord));
+                // Only build the cached record if it is a BlockRecord (or a subclass of it), so that a tampered
+                // Blocks.btCachedBlockRecord value can't instantiate arbitrary classes.
+                // This doesn't use SafeClassUnserializerTrait, since adding methods to the base class of every
+                // block controller may clash with methods that block controllers already define.
+                $serialized = base64_decode($this->btCachedBlockRecord);
+                if (is_string($serialized) && preg_match('/^O:\d+:"(.+?)"/', $serialized, $matches) && is_a($matches[1], BlockRecord::class, true)) {
+                    $record = unserialize($serialized);
+                }
+            }
+            if ($record instanceof BlockRecord) {
+                $this->record = $record;
             } else {
                 $this->record = new BlockRecord($this->btTable);
                 $this->record->bID = $this->bID;

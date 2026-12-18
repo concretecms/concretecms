@@ -1,6 +1,8 @@
 <?php
 namespace Concrete\Core\Page;
 
+use Concrete\Core\Foundation\Serializer\SafeClassUnserializerTrait;
+use Concrete\Core\StyleCustomizer\Style\StyleValue;
 use Concrete\Core\StyleCustomizer\Style\StyleValueList;
 use Concrete\Core\StyleCustomizer\Style\ValueList;
 use Concrete\Core\StyleCustomizer\CustomCssRecord;
@@ -13,6 +15,8 @@ use Concrete\Core\Page\Theme\Theme;
  */
 class CustomStyle
 {
+    use SafeClassUnserializerTrait;
+
     protected $pThemeID;
     protected $valueListID;
     protected $presetHandle;
@@ -44,8 +48,12 @@ class CustomStyle
         $list = new StyleValueList();
         $rows = $db->fetchAll('select * from StyleCustomizerValues where scvlID = ?', [$this->valueListID]);
         foreach ($rows as $row) {
-            $value = unserialize($row['value']);
-            $list->add($value);
+            // Only build the value if it is a StyleValue (or a subclass of it): a tampered row must not
+            // be able to instantiate arbitrary classes. Rows that are refused are skipped.
+            $value = static::safeUnserializeObject($row['value'], StyleValue::class);
+            if ($value instanceof StyleValue) {
+                $list->add($value);
+            }
         }
         return $list;
     }

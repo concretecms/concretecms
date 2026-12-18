@@ -5,6 +5,8 @@ use Concrete\Core\Block\Block;
 use Concrete\Core\Entity\Page\Template;
 use Concrete\Core\Backup\ContentExporter;
 use Concrete\Core\Foundation\ConcreteObject;
+use Concrete\Core\Foundation\Serializer\SafeClassUnserializerTrait;
+use Concrete\Core\Page\Type\Composer\Control\Control as PageTypeComposerControl;
 use Concrete\Core\Page\Type\Composer\OutputControl as PageTypeComposerOutputControl;
 use Concrete\Core\Page\Type\Composer\FormLayoutSet as PageTypeComposerFormLayoutSet;
 use Concrete\Core\Page\Type\Composer\Control\Type\Type as PageTypeComposerControlType;
@@ -12,6 +14,8 @@ use Concrete\Core\Support\Facade\Application;
 
 class FormLayoutSetControl extends ConcreteObject
 {
+    use SafeClassUnserializerTrait;
+
     protected $ptTargetParentPageID = 0;
 
     public function getPageTypeComposerFormLayoutSetControlID()
@@ -185,7 +189,14 @@ class FormLayoutSetControl extends ConcreteObject
         if ($r && $r['ptComposerFormLayoutSetControlID']) {
             $control = new static();
             $control->setPropertiesFromArray($r);
-            $control->ptComposerControlObject = @unserialize($r['ptComposerControlObject']);
+            $serialized = $r['ptComposerControlObject'];
+            if (is_string($serialized) && preg_match('/^O:\d+:"(.+?)"/', $serialized, $matches) && !is_a($matches[1], PageTypeComposerControl::class, true)) {
+                // The row holds an object that isn't a composer control (or its class is no longer available):
+                // refuse to build it, but don't delete the row, since we can't tell it apart from a legitimate
+                // control whose package is temporarily missing.
+                return null;
+            }
+            $control->ptComposerControlObject = @static::safeUnserializeObject($serialized, PageTypeComposerControl::class);
             if ($control->ptComposerControlObject === false || !$control->ptComposerControlObject->objectExists()) {
                 $control->delete();
 
