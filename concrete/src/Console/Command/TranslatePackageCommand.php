@@ -7,6 +7,7 @@ use Concrete\Core\Localization\Localization;
 use Concrete\Core\Localization\Translation\Remote\ProviderInterface as RemoteTranslationProvider;
 use Concrete\Core\Support\Facade\Application;
 use Exception;
+use Gettext\Merge;
 use Gettext\Translations;
 use Package;
 use Symfony\Component\Console\Input\InputArgument;
@@ -198,14 +199,15 @@ EOT
                 $output->writeln('<info>done.</info>');
             } elseif (is_file($moFile)) {
                 $output->write('- decompiling current .mo file... ');
-                $oldPo = Translations::fromMoFile($poFile);
+                $oldPo = Translations::fromMoFile($moFile);
                 $output->writeln('<info>done.</info>');
             } else {
                 $oldPo = null;
             }
             if ($oldPo !== null) {
                 $output->write('- merging translations... ');
-                $po->mergeWith($oldPo, 0);
+                // Keep only the translations of the old file
+                $po->mergeWith($oldPo, Merge::REFERENCES_OURS | Merge::COMMENTS_OURS | Merge::EXTRACTED_COMMENTS_OURS | Merge::FLAGS_OURS);
                 $output->writeln('<info>done.</info>');
             }
             $output->write('- saving .po file... ');

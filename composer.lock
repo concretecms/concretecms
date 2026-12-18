@@ -2068,29 +2068,33 @@
         },
         {
             "name": "gettext/gettext",
-            "version": "v3.5.9",
+            "version": "v4.8.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-gettext/Gettext.git",
-                "reference": "5b1d69f5889513f7ed65060ad2a662ec3b0875c7"
+                "reference": "d5b707149f6cf056b375ad50d2d0224102038ce6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-gettext/Gettext/zipball/5b1d69f5889513f7ed65060ad2a662ec3b0875c7",
-                "reference": "5b1d69f5889513f7ed65060ad2a662ec3b0875c7",
+                "url": "https://api.github.com/repos/php-gettext/Gettext/zipball/d5b707149f6cf056b375ad50d2d0224102038ce6",
+                "reference": "d5b707149f6cf056b375ad50d2d0224102038ce6",
                 "shasum": ""
             },
             "require": {
-                "gettext/languages": "2.*",
-                "php": ">=5.3.0"
+                "gettext/languages": "^2.3",
+                "php": ">=5.4.0"
             },
             "require-dev": {
-                "illuminate/view": "*",
+                "illuminate/view": "^5.0.x-dev",
+                "phpunit/phpunit": "^4.8|^5.7|^6.5",
+                "squizlabs/php_codesniffer": "^3.0",
+                "symfony/yaml": "~2",
                 "twig/extensions": "*",
-                "twig/twig": "*"
+                "twig/twig": "^1.31|^2.0"
             },
             "suggest": {
                 "illuminate/view": "Is necessary if you want to use the Blade extractor",
+                "symfony/yaml": "Is necessary if you want to use the Yaml extractor/generator",
                 "twig/extensions": "Is necessary if you want to use the Twig extractor",
                 "twig/twig": "Is necessary if you want to use the Twig extractor"
             },
@@ -2125,9 +2129,24 @@
             "support": {
                 "email": "oom@oscarotero.com",
                 "issues": "https://github.com/oscarotero/Gettext/issues",
-                "source": "https://github.com/php-gettext/Gettext/tree/v3.5.9"
+                "source": "https://github.com/php-gettext/Gettext/tree/v4.8.13"
             },
-            "time": "2016-02-19T15:18:12+00:00"
+            "funding": [
+                {
+                    "url": "https://paypal.me/oscarotero",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/oscarotero",
+                    "type": "github"
+                },
+                {
+                    "url": "https://www.patreon.com/misteroom",
+                    "type": "patreon"
+                }
+            ],
+            "time": "2026-11-18T12:39:25+00:00",
+            "published-time": "2026-11-18T12:39:53+00:00"
         },
         {
             "name": "gettext/languages",
@@ -5171,20 +5190,20 @@
         },
         {
             "name": "mlocati/concrete5-translation-library",
-            "version": "1.11.0",
+            "version": "1.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/concrete5-community/translation-library.git",
-                "reference": "5b0b482a988ffe0a88d57165ae1b7fb51f947d0f"
+                "reference": "2647616a8fdd4a2f2389b4c99a0ba2ae265f907f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/concrete5-community/translation-library/zipball/5b0b482a988ffe0a88d57165ae1b7fb51f947d0f",
-                "reference": "5b0b482a988ffe0a88d57165ae1b7fb51f947d0f",
+                "url": "https://api.github.com/repos/concrete5-community/translation-library/zipball/2647616a8fdd4a2f2389b4c99a0ba2ae265f907f",
+                "reference": "2647616a8fdd4a2f2389b4c99a0ba2ae265f907f",
                 "shasum": ""
             },
             "require": {
-                "gettext/gettext": "~3.5.9",
+                "gettext/gettext": "~3.5.9 || ^4.8.13",
                 "php": ">=7.2"
             },
             "require-dev": {
@@ -5212,10 +5231,12 @@
                     "role": "developer"
                 }
             ],
-            "description": "Library to handle concrete5 core and package translations",
+            "description": "Library to handle Concrete CMS / concrete5 core and package translations",
             "homepage": "https://github.com/concrete5-community/translation-library",
             "keywords": [
+                "concrete",
                 "concrete5",
+                "concreteCMS",
                 "i18n",
                 "internationalization",
                 "l10n",
@@ -5229,7 +5250,8 @@
                 "issues": "https://github.com/concrete5-community/translation-library/issues",
                 "source": "https://github.com/concrete5-community/translation-library"
             },
-            "time": "2026-01-27T20:14:10+00:00"
+            "time": "2026-12-18T16:18:58+00:00",
+            "published-time": "2026-12-18T16:20:34+00:00"
         },
         {
             "name": "mlocati/ip-lib",
@@ -13568,5 +13590,5 @@
     "platform-overrides": {
         "php": "7.3"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
