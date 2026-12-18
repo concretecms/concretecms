@@ -34,7 +34,7 @@ class PagePermissionsFullPageCachePurgeTest extends TestCase
         parent::tearDown();
     }
 
-    public function workflowRequestClassProvider(): array
+    public static function workflowRequestClassProvider(): array
     {
         return [
             [ChangePagePermissionsRequest::class],
@@ -89,12 +89,16 @@ class PagePermissionsFullPageCachePurgeTest extends TestCase
         $page2 = $this->createPage(false);
 
         $library = $this->getMockBuilder(PageCache::class)->getMockForAbstractClass();
+        $purged = [];
         $library->expects($this->exactly(2))->method('purge')
-            ->withConsecutive([$this->identicalTo($page1)], [$this->identicalTo($page2)]);
+            ->willReturnCallback(static function ($page) use (&$purged) {
+                $purged[] = $page;
+            });
         $library->expects($this->never())->method('flush');
         PageCache::$library = $library;
 
         $this->invoke($this->createWithoutConstructor(PageTaskHandler::class), 'purgeFullPageCache', [[$page1, $page2]]);
+        $this->assertSame([$page1, $page2], $purged);
     }
 
     private function createPage(bool $isError): Page

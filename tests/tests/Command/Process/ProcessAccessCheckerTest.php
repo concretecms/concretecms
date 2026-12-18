@@ -14,7 +14,7 @@ class ProcessAccessCheckerTest extends TestCase
     {
         $user = $this->getMockBuilder(User::class)
             ->disableOriginalConstructor()
-            ->setMethods(['isRegistered', 'getUserID'])
+            ->onlyMethods(['isRegistered', 'getUserID'])
             ->getMock();
         $user->method('isRegistered')->willReturn($registered);
         $user->method('getUserID')->willReturn($id);
@@ -28,7 +28,7 @@ class ProcessAccessCheckerTest extends TestCase
         if ($ownerID !== null) {
             $owner = $this->getMockBuilder(UserEntity::class)
                 ->disableOriginalConstructor()
-                ->setMethods(['getUserID'])
+                ->onlyMethods(['getUserID'])
                 ->getMock();
             $owner->method('getUserID')->willReturn($ownerID);
             $process->setUser($owner);
