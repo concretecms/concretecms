@@ -2,6 +2,7 @@
 
 namespace Concrete\Tests\Validator;
 
+use Concrete\Core\Validator\AbstractTranslatableValidator;
 use Concrete\Tests\TestCase;
 use InvalidArgumentException;
 
@@ -14,7 +15,7 @@ class AbstractTranslatableValidatorTest extends TestCase
         $test_code = 5;
         $test_string = 'test';
 
-        $mock = $this->getMockForAbstractClass('\Concrete\Core\Validator\AbstractTranslatableValidator');
+        $mock = $this->createValidatorMock();
         $method = new \ReflectionMethod($mock, 'getErrorString');
         if (PHP_VERSION_ID < 80100) {
             $method->setAccessible(true);
@@ -34,7 +35,7 @@ class AbstractTranslatableValidatorTest extends TestCase
 
     public function testStringMessage()
     {
-        $mock = $this->getMockForAbstractClass('\Concrete\Core\Validator\AbstractTranslatableValidator');
+        $mock = $this->createValidatorMock();
         $method = new \ReflectionMethod($mock, 'getErrorString');
         if (PHP_VERSION_ID < 80100) {
             $method->setAccessible(true);
@@ -51,7 +52,7 @@ class AbstractTranslatableValidatorTest extends TestCase
     {
         $obj = $this;
         $test_code = 5;
-        $mock = $this->getMockForAbstractClass('\Concrete\Core\Validator\AbstractTranslatableValidator');
+        $mock = $this->createValidatorMock();
 
         /* @type \Concrete\Core\Validator\AbstractTranslatableValidator $mock */
         $mock->setRequirementString(5, function ($validator, $code) use ($mock, $test_code, $obj) {
@@ -66,7 +67,7 @@ class AbstractTranslatableValidatorTest extends TestCase
 
     public function testStringRequirement()
     {
-        $mock = $this->getMockForAbstractClass('\Concrete\Core\Validator\AbstractTranslatableValidator');
+        $mock = $this->createValidatorMock();
 
         /* @type \Concrete\Core\Validator\AbstractTranslatableValidator $mock */
         $mock->setRequirementString(5, 'REQUIREMENT');
@@ -76,14 +77,24 @@ class AbstractTranslatableValidatorTest extends TestCase
     public function testInvalidErrorStringExpression()
     {
         $this->expectException(InvalidArgumentException::class);
-        $mock = $this->getMockForAbstractClass('\Concrete\Core\Validator\AbstractTranslatableValidator');
+        $mock = $this->createValidatorMock();
         $mock->setErrorString(5, $mock);
     }
 
     public function testInvalidRequirementStringExpression()
     {
         $this->expectException(InvalidArgumentException::class);
-        $mock = $this->getMockForAbstractClass('\Concrete\Core\Validator\AbstractTranslatableValidator');
+        $mock = $this->createValidatorMock();
         $mock->setRequirementString(5, $mock);
+    }
+
+    /**
+     * @return \Concrete\Core\Validator\AbstractTranslatableValidator&\PHPUnit\Framework\MockObject\MockObject
+     */
+    private function createValidatorMock(): AbstractTranslatableValidator
+    {
+        return $this->getMockBuilder(AbstractTranslatableValidator::class)
+            ->onlyMethods(['isValid'])
+            ->getMock();
     }
 }

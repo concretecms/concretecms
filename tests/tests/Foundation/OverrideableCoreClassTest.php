@@ -105,34 +105,32 @@ class OverrideableCoreClassTest extends ClassLoaderTestCase
             ->getMock();
         $legacyPackage->expects($this->any())
             ->method('shouldEnableLegacyNamespace')
-            ->will($this->returnValue(true));
+            ->willReturn(true);
 
         $package = $this->getMockBuilder('Concrete\Core\Package\Package')
             ->disableOriginalConstructor()
             ->getMock();
         $package->expects($this->any())
             ->method('shouldEnableLegacyNamespace')
-            ->will($this->returnValue(false));
+            ->willReturn(false);
 
         $legacyService = $this->getMockBuilder('Concrete\Core\Package\PackageService')
             ->disableOriginalConstructor()
             ->getMock();
         $legacyService->expects($this->any())
             ->method('getClass')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 [$prefix, $legacyPackage],
-            ])
-        );
+            ]);
 
         $service = $this->getMockBuilder('Concrete\Core\Package\PackageService')
             ->disableOriginalConstructor()
             ->getMock();
         $service->expects($this->any())
             ->method('getClass')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 [$prefix, $package],
-            ])
-        );
+            ]);
 
         $app = Facade::getFacadeApplication();
         $origService = $app->make('Concrete\Core\Package\PackageService');
@@ -194,34 +192,32 @@ class OverrideableCoreClassTest extends ClassLoaderTestCase
             ->getMock();
         $legacyPackage->expects($this->any())
             ->method('shouldEnableLegacyNamespace')
-            ->will($this->returnValue(true));
+            ->willReturn(true);
 
         $package = $this->getMockBuilder('Concrete\Core\Package\Package')
             ->disableOriginalConstructor()
             ->getMock();
         $package->expects($this->any())
             ->method('shouldEnableLegacyNamespace')
-            ->will($this->returnValue(false));
+            ->willReturn(false);
 
         $legacyService = $this->getMockBuilder('Concrete\Core\Package\PackageService')
             ->disableOriginalConstructor()
             ->getMock();
         $legacyService->expects($this->any())
             ->method('getClass')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 [$pkgHandle, $legacyPackage],
-            ])
-            );
+            ]);
 
         $service = $this->getMockBuilder('Concrete\Core\Package\PackageService')
             ->disableOriginalConstructor()
             ->getMock();
         $service->expects($this->any())
             ->method('getClass')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 [$pkgHandle, $package],
-            ])
-            );
+            ]);
 
         $app = Facade::getFacadeApplication();
         $origService = $app->make('Concrete\Core\Package\PackageService');

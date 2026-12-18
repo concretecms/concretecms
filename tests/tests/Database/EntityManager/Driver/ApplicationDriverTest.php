@@ -321,11 +321,11 @@ class ApplicationDriverTest extends TestCase
                                 ->disableOriginalConstructor()
                                 ->getMock();
         $configRepoStub->method('get')
-            ->will($this->onConsecutiveCalls(
+            ->willReturnOnConsecutiveCalls(
                 false,
                 array(),
                 false,
                 $setting
-                ));
+            );
     }*/
 }
