@@ -16,6 +16,7 @@ jobs:
       CODE_COVERAGE: none
       # Security advisories are checked by the composer-audit workflow
       COMPOSER_NO_BLOCKING: "1"
+      CCM_TESTS_DEPRECATIONS_LOG: ${{ github.workspace }}/deprecations.log
 
     runs-on: ${{ matrix.operating-system }}
     services:
@@ -59,7 +60,14 @@ jobs:
           - php-version: 8.5
             operating-system: "ubuntu-latest"
             dependencies: "highest"
+          # Some dependencies don't support PHP 8.6 yet
+          - php-version: 8.6
+            operating-system: "ubuntu-latest"
+            dependencies: "highest"
+            composer-flags: "--ignore-platform-req=php+"
+            experimental: true
 
+    continue-on-error: ${{ matrix.experimental == true }}
     steps:
       - name: "Install system packages"
         if: startsWith(matrix.operating-system, 'ubuntu')
@@ -112,9 +120,9 @@ jobs:
         run: |
           echo "CCM_TEST_SKIP_CHECKCOMPOSERPLATFORM=1" >>"$GITHUB_ENV"
           composer config --unset platform.php
-          composer update --no-interaction --no-progress
+          composer update --no-interaction --no-progress ${{ matrix.composer-flags }}
           # Run twice for mediawiki merge (its failures don't stop the first run)
-          composer update --no-interaction --no-progress
+          composer update --no-interaction --no-progress ${{ matrix.composer-flags }}
 
       - name: "Install locked dependencies"
         if: ${{ matrix.dependencies == 'locked' }}
@@ -128,6 +136,10 @@ jobs:
       - name: "Tests with coverage"
         if: env.CODE_COVERAGE != 'none'
         run: php ./concrete/vendor/phpunit/phpunit/phpunit --coverage-clover=coverage.clover
+
+      - name: "Report deprecations"
+        if: always()
+        run: php ./tests/deprecations-report.php "$CCM_TESTS_DEPRECATIONS_LOG"
 
       - name: "Upload coverage"
         if: env.CODE_COVERAGE != 'none'

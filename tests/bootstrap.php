@@ -31,6 +31,18 @@ define('CCM_TESTS_TEMPDIR', DIR_TESTS . '/tmp/run' . CCM_TESTS_RUNID);
 // tests: they must not reset the database and the temporary directory the parent is using, so the parent marks them
 define('CCM_TESTS_MAIN_PROCESS', getenv('CCM_TESTS_BOOTSTRAPPED') !== '1');
 
+// Concrete hides the deprecations: when this is set, PHP logs them there (see tests/deprecations-report.php)
+$deprecationsLog = (string) getenv('CCM_TESTS_DEPRECATIONS_LOG');
+if ($deprecationsLog !== '') {
+    if (CCM_TESTS_MAIN_PROCESS) {
+        file_put_contents($deprecationsLog, '');
+    }
+    define('INITIAL_ERROR_REPORTING', E_ALL & ~E_NOTICE);
+    ini_set('log_errors', '1');
+    ini_set('error_log', $deprecationsLog);
+    ini_set('display_errors', '0');
+}
+
 // The application and packages directories are copies too, so that the files Concrete and the tests write there stay per process
 define('DIR_APPLICATION', CCM_TESTS_TEMPDIR . '/application');
 define('DIR_PACKAGES', CCM_TESTS_TEMPDIR . '/packages');
@@ -117,6 +129,7 @@ if (CCM_TESTS_MAIN_PROCESS) {
 // Unset variables, so that PHPUnit won't consider them as global variables.
 unset(
     $runID,
+    $deprecationsLog,
     $fs,
     $dbConfig,
     $cn,

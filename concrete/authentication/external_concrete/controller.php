@@ -228,7 +228,16 @@ class Controller extends GenericOauth2TypeController
             return '';
         }
 
-        return (string) Uri::createFromBaseUri('/members/profile/' . $concreteUserID, $url);
+        $path = '/members/profile/' . $concreteUserID;
+        // league/uri renamed this method twice, deprecating the previous names
+        if (method_exists(Uri::class, 'parse')) {
+            return (string) Uri::parse($path, $url);
+        }
+        if (method_exists(Uri::class, 'fromBaseUri')) {
+            return (string) Uri::fromBaseUri($path, $url);
+        }
+
+        return (string) Uri::createFromBaseUri($path, $url);
     }
 
     /**
