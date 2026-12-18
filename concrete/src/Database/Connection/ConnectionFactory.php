@@ -38,7 +38,10 @@ class ConnectionFactory
         if (!isset($params['driverOptions'])) {
             $params['driverOptions'] = [];
         }
-        if (defined('PDO::MYSQL_ATTR_MULTI_STATEMENTS')) {
+        // PDO::MYSQL_ATTR_MULTI_STATEMENTS is deprecated since PHP 8.5
+        if (defined('Pdo\Mysql::ATTR_MULTI_STATEMENTS')) {
+            $params['driverOptions'][constant('Pdo\Mysql::ATTR_MULTI_STATEMENTS')] = false;
+        } elseif (defined('PDO::MYSQL_ATTR_MULTI_STATEMENTS')) {
             $params['driverOptions'][\PDO::MYSQL_ATTR_MULTI_STATEMENTS] = false;
         }
         $params['wrapperClass'] = array_get($config, 'wrapperClass', '\Concrete\Core\Database\Connection\Connection');
