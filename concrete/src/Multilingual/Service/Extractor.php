@@ -3,8 +3,6 @@ namespace Concrete\Core\Multilingual\Service;
 
 use Concrete\Core\Multilingual\Page\Section\Section;
 use Concrete\Core\Package\Package;
-use Gettext\Extractors\Mo as MoExtractor;
-use Gettext\Extractors\Po as PoExtractor;
 use Gettext\Translations;
 use Gettext\Generators\Po as PoGenerator;
 use Gettext\Generators\Mo as MoGenerator;
@@ -120,7 +118,7 @@ class Extractor
     {
         $file = DIR_LANGUAGES_SITE_INTERFACE . '/' . $section->getLocale() . '.po';
         if (is_file($file)) {
-            $sectionTranslations = PoExtractor::fromFile($file);
+            $sectionTranslations = Translations::fromPoFile($file);
             $translations->mergeWith($sectionTranslations);
         }
     }
@@ -132,9 +130,9 @@ class Extractor
         $moFile = DIR_LANGUAGES . '/' . $section->getLocale() . '/LC_MESSAGES/messages.mo';
         $coreTranslations = null;
         if (is_file($poFile)) {
-            $coreTranslations = PoExtractor::fromFile($poFile);
+            $coreTranslations = Translations::fromPoFile($poFile);
         } elseif (is_file($moFile)) {
-            $coreTranslations = MoExtractor::fromFile($moFile);
+            $coreTranslations = Translations::fromMoFile($moFile);
         }
 
         if (isset($coreTranslations)) {
@@ -165,9 +163,9 @@ class Extractor
             $moFile = $baseDir . '/messages.mo';
             $packageTranslations = null;
             if (is_file($poFile)) {
-                $packageTranslations = PoExtractor::fromFile($poFile);
+                $packageTranslations = Translations::fromPoFile($poFile);
             } elseif (is_file($moFile)) {
-                $packageTranslations = MoExtractor::fromFile($moFile);
+                $packageTranslations = Translations::fromMoFile($moFile);
             }
             if (isset($packageTranslations)) {
                 foreach ($translations as $translation) {
@@ -200,7 +198,6 @@ class Extractor
         }
 
         if (!$empty) {
-            MoGenerator::$includeEmptyTranslations = true;
             MoGenerator::toFile($translations, $mo);
         } else {
             if (is_file($mo)) {
@@ -223,7 +220,7 @@ class Extractor
                 'msgstr' => $translation->getTranslation(),
                 'context' => $translation->getContext(),
             ];
-            $plurals = $translation->getPluralTranslation();
+            $plurals = $translation->getPluralTranslations();
             if (!empty($plurals)) {
                 $data['msgstrPlurals'] = implode("\x00", $plurals);
             }
