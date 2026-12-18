@@ -35,11 +35,9 @@ class DefaultRunnerTest extends TestCase
 
         $app = $this->getMockBuilder(Application::class)->getMock();
         $app->method('isInstalled')->willReturn(false);
-        $app->method('make')->will(
-            $this->returnValueMap([
-                ['config', [], $config],
-            ])
-        );
+        $app->method('make')->willReturnMap([
+            ['config', [], $config],
+        ]);
 
         // Create the runner to test
         $runner = new DefaultRunner($server);

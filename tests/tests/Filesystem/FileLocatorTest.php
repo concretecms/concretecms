@@ -50,10 +50,10 @@ class FileLocatorTest extends TestCase
             ->getMock();
         $filesystem->expects($this->exactly(2))
             ->method('exists')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 [DIR_APPLICATION . '/' . DIRNAME_ELEMENTS . '/awesome/thing.php', false],
                 [DIR_PACKAGES . '/awesome/' . DIRNAME_ELEMENTS . '/awesome/thing.php', true],
-            ]));
+            ]);
 
         $this->locator->setFilesystem($filesystem);
         $this->locator->addPackageLocation('awesome');
@@ -91,9 +91,9 @@ class FileLocatorTest extends TestCase
             ->getMock();
         $filesystem->expects($this->once())
             ->method('exists')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 [DIR_APPLICATION . '/blocks/autonav/view.php', true],
-            ]));
+            ]);
 
         $this->locator->setFilesystem($filesystem);
         $this->locator->addPackageLocation('awesome');
@@ -118,18 +118,18 @@ class FileLocatorTest extends TestCase
             ->getMock();
         $packageList->expects($this->any())
             ->method('getPackages')
-            ->will($this->returnValue($packages));
+            ->willReturn($packages);
 
         $filesystem = $this->getMockBuilder(Filesystem::class)
             ->disableOriginalConstructor()
             ->getMock();
         $filesystem->expects($this->exactly(3))
             ->method('exists')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 [DIR_APPLICATION . '/blocks/page_list/templates/fancy_thumbnails/view.php', false],
                 [DIR_PACKAGES . '/calendar/blocks/page_list/templates/fancy_thumbnails/view.php', false],
                 [DIR_PACKAGES . '/thumbnails_pro/blocks/page_list/templates/fancy_thumbnails/view.php', true],
-            ]));
+            ]);
 
         $this->locator->setFilesystem($filesystem);
         $this->locator->addLocation(new FileLocator\AllPackagesLocation($packageList, $filesystem));
@@ -147,10 +147,10 @@ class FileLocatorTest extends TestCase
 
         $theme->expects($this->any())
             ->method('getThemeHandle')
-            ->will($this->returnValue('elemental'));
+            ->willReturn('elemental');
         $theme->expects($this->once())
             ->method('getPackageHandle')
-            ->will($this->returnValue(null));
+            ->willReturn(null);
 
         $this->locator->addLocation(new FileLocator\ThemeLocation($theme));
         $record = $this->locator->getRecord(DIRNAME_ELEMENTS . '/header_required.php');
@@ -166,20 +166,20 @@ class FileLocatorTest extends TestCase
 
         $theme->expects($this->any())
             ->method('getThemeHandle')
-            ->will($this->returnValue('brilliant'));
+            ->willReturn('brilliant');
         $theme->expects($this->once())
             ->method('getPackageHandle')
-            ->will($this->returnValue('brilliant_theme'));
+            ->willReturn('brilliant_theme');
 
         $filesystem = $this->getMockBuilder(Filesystem::class)
             ->disableOriginalConstructor()
             ->getMock();
         $filesystem->expects($this->exactly(2))
             ->method('exists')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 [DIR_APPLICATION . '/blocks/page_list/templates/fancy_list.php', false],
                 [DIR_PACKAGES . '/brilliant_theme/themes/brilliant/blocks/page_list/templates/fancy_list.php', true],
-            ]));
+            ]);
 
         $this->locator->addLocation(new FileLocator\ThemeLocation($theme));
         $this->locator->setFilesystem($filesystem);
@@ -197,20 +197,20 @@ class FileLocatorTest extends TestCase
 
         $theme->expects($this->any())
             ->method('getThemeHandle')
-            ->will($this->returnValue('brilliant'));
+            ->willReturn('brilliant');
         $theme->expects($this->once())
             ->method('getPackageHandle')
-            ->will($this->returnValue('brilliant_theme'));
+            ->willReturn('brilliant_theme');
 
         $filesystem = $this->getMockBuilder(Filesystem::class)
             ->disableOriginalConstructor()
             ->getMock();
         $filesystem->expects($this->exactly(2))
             ->method('exists')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 [DIR_APPLICATION . '/elements/conversation/display.php', false],
                 [DIR_PACKAGES . '/brilliant_theme/themes/brilliant/elements/conversation/display.php', true],
-            ]));
+            ]);
 
         $this->locator->addLocation(new FileLocator\ThemeElementLocation($theme));
         $this->locator->setFilesystem($filesystem);

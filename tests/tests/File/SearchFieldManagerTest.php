@@ -64,7 +64,7 @@ class SearchFieldManagerTest extends TestCase
 
         $category->expects($this->any())
             ->method('getSearchableList')
-            ->will($this->returnValue($attributes));
+            ->willReturn($attributes);
 
         $manager = new Manager($category);
         $groups = $manager->getGroups();

@@ -21,26 +21,22 @@ class FileUsageTrackerTest extends TestCase
         list($collection, $trackable) = $this->getFileTrackableMock([], 1, 5);
 
         $nonTrackableBuilder = $this->getMockBuilder(BlockController::class);
-        $nonTrackableBuilder->disableProxyingToOriginalMethods();
         $nonTrackableBuilder->disableOriginalConstructor();
         $nonTrackableBlock = $nonTrackableBuilder->getMock();
         $nonTrackableBlock->method('getCollectionObject')->willReturn($collection);
 
         $builder = $this->getMockBuilder(TrackableBlockController::class);
-        $builder->disableProxyingToOriginalMethods();
         $builder->disableOriginalConstructor();
         $builder->onlyMethods([
             'getCollectionObject',
             'getBlockObject',
             'getUsedFiles',
         ]);
-        $trackableBlock = $builder->getMockForAbstractClass();
+        $trackableBlock = $builder->getMock();
 
         $trackableBlock->method('getUsedFiles')->willReturn([10, 5]);
 
         $blockBuilder = $this->getMockBuilder(Block::class);
-        $blockBuilder->disableProxyingToOriginalMethods();
-
         $blockBuilder->disableOriginalConstructor();
 
         $block1 = $blockBuilder->getMock();
@@ -101,10 +97,14 @@ class FileUsageTrackerTest extends TestCase
             ->getMock();
         $block->method('getBlockID')->willReturn(105);
 
-        $controller = $this->getMockForAbstractClass(TrackableBlockController::class, [], '', false, true, true, [
-            'getBlockObject',
-            'getCollectionObject',
-        ]);
+        $controller = $this->getMockBuilder(TrackableBlockController::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods([
+                'getBlockObject',
+                'getCollectionObject',
+                'getUsedFiles',
+            ])
+            ->getMock();
         $controller->method('getBlockObject')->willReturn($block);
         $controller->method('getUsedFiles')->willReturn([1234, 4321]);
         $controller->method('getCollectionObject')->willReturn($collection);
@@ -150,7 +150,7 @@ class FileUsageTrackerTest extends TestCase
         $collection->method('getCollectionID')->willReturn($collectionID);
         $collection->method('getVersionID')->willReturn($collectionVersionID);
 
-        $trackable = $this->getMockForAbstractClass(FileTrackableInterface::class);
+        $trackable = $this->createMock(FileTrackableInterface::class);
         $trackable->method('getUsedFiles')->willReturn($usedFiles);
 
         return [$collection, $trackable];
@@ -160,7 +160,6 @@ class FileUsageTrackerTest extends TestCase
     {
         $builder = $this->getMockBuilder(FileUsageRepository::class);
         $builder->disableOriginalConstructor();
-        $builder->disableProxyingToOriginalMethods();
         $repository = $builder->getMock();
 
         $manager = $this->getMockBuilder(EntityManager::class)
