@@ -11,6 +11,13 @@ use Concrete\Core\StyleCustomizer\Style\Value\ValueInterface;
 class SizeStyle extends Style
 {
 
+    /**
+     * The units a size may be expressed in.
+     *
+     * @var string[]
+     */
+    private const ALLOWED_UNITS = ['', 'px', 'em', 'rem', '%', 'pt', 'pc', 'vw', 'vh', 'vmin', 'vmax', 'ch', 'ex', 'cm', 'mm', 'in'];
+
     public function createValueFromVariableCollection(NormalizedVariableCollection $collection): ?ValueInterface
     {
         $variable = $collection->getVariable($this->getVariableToInspect());
@@ -41,7 +48,15 @@ class SizeStyle extends Style
      */
     public function createVariableFromValue(ValueInterface $value): ?VariableInterface
     {
-        $variable = new NumberVariable($this->getVariableToInspect(), $value->getSize(), $value->getUnit());
+        $size = $value->getSize();
+        $unit = $value->getUnit();
+        if (!(is_int($size) || is_float($size) || is_string($size)) || preg_match('/^-?(?:\d+|\d*\.\d+)$/', (string) $size) !== 1) {
+            return null;
+        }
+        if (!is_string($unit) || !in_array($unit, self::ALLOWED_UNITS, true)) {
+            return null;
+        }
+        $variable = new NumberVariable($this->getVariableToInspect(), $size, $unit);
         return $variable;
     }
 

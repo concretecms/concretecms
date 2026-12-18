@@ -42,8 +42,30 @@ class FontFamilyStyle extends Style
      */
     public function createVariableFromValue(ValueInterface $value): ?VariableInterface
     {
-        $variable = new Variable($this->getVariable(), $value->getFontFamily());
+        $fontFamily = $value->getFontFamily();
+        if (!$this->isValidFontFamily($fontFamily)) {
+            return null;
+        }
+        $variable = new Variable($this->getVariable(), $fontFamily);
         return $variable;
+    }
+
+    /**
+     * A font family is a comma separated list of names, each either bare or wrapped in matching quotes,
+     * made of letters, digits, spaces, hyphens and underscores only.
+     *
+     * @param mixed $fontFamily
+     *
+     * @return bool
+     */
+    private function isValidFontFamily($fontFamily): bool
+    {
+        if (!is_string($fontFamily)) {
+            return false;
+        }
+        $name = '(?:"[\p{L}\p{N} _\-]+"|\'[\p{L}\p{N} _\-]+\'|[\p{L}\p{N} _\-]+)';
+
+        return preg_match('/^\s*' . $name . '(?:\s*,\s*' . $name . ')*\s*$/u', $fontFamily) === 1;
     }
 
     #[\ReturnTypeWillChange]

@@ -75,7 +75,7 @@ class ImageStyle extends Style
             }
         }
         if (!$fID) {
-            if ($value->getImageURL()) {
+            if ($value->getImageURL() && $this->isSafeImageURL($value->getImageURL())) {
                 $url = $value->getImageURL();
             }
         }
@@ -84,6 +84,26 @@ class ImageStyle extends Style
             $variable->setFileID($fID);
         }
         return $variable;
+    }
+
+    /**
+     * An image URL is written inside a quoted string of the compiled stylesheet, so it can't contain anything
+     * that would end that string or the url() around it, and it can only point to http(s) or a path.
+     *
+     * @param string $url
+     *
+     * @return bool
+     */
+    private function isSafeImageURL(string $url): bool
+    {
+        if (preg_match('/[\'"()\\\\;{}<>\s\x00-\x1F\x7F]/', $url)) {
+            return false;
+        }
+        if (preg_match('/^([a-zA-Z][a-zA-Z0-9+.\-]*):/', $url, $matches)) {
+            return in_array(strtolower($matches[1]), ['http', 'https'], true);
+        }
+
+        return true;
     }
 
 }
