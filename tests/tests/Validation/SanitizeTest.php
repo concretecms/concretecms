@@ -7,9 +7,6 @@ use Concrete\Tests\TestCase;
 use Concrete\TestHelpers\Validation\StringableClass;
 use Concrete\TestHelpers\Validation\NonStringableClass;
 
-/**
- * FILTER_SANITIZE_STRING is deprecated in PHP 8.1, so we re
- */
 class SanitizeTest extends TestCase
 {
     /**
@@ -25,48 +22,42 @@ class SanitizeTest extends TestCase
     /**
      * @dataProvider provideSanitizeStringCases
      */
-    public function testSanitizeString($value)
+    public function testSanitizeString($value, $expected)
     {
-        if (!defined('FILTER_SANITIZE_STRING')) {
-            self::markTestSkipped('FILTER_SANITIZE_STRING is no more available (it was deprecated since PHP 8.1');
-        }
-        $errorReporting = error_reporting();
-        error_reporting($errorReporting & ~E_DEPRECATED);
-        try {
-            // This is the old implementation of our sanitizeString
-            $expected = filter_var($value, FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
-        } finally {
-            error_reporting($errorReporting);
-        }
         $actual = self::$service->sanitizeString($value);
 
         $this->assertSame($expected, $actual);
     }
 
+    /**
+     * The expected values are the ones of the old implementation of sanitizeString(), which used
+     * filter_var($value, FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES): that filter is
+     * deprecated since PHP 8.1.
+     */
     public static function provideSanitizeStringCases(): array
     {
         return [
-            ['plain text'],
-            ["plain text"],
-            [false],
-            [true],
-            [null],
-            [new StringableClass()],
-            [new NonStringableClass()],
-            [[]],
-            [''],
-            ['Hello world'],
-            [1],
-            [1.2],
-            ['Hello <script>world</script>'],
-            ['Hello <script>world'],
-            ['Hello <script world'],
-            ["Hello <script\nworld"],
-            ["Hello < script\nworld"],
-            ["Hello <script\n>world</\nscri\npt>"],
-            ['`x` > "y"'],
-            ["Hèllo"],
-            ['H`&llo`'],
+            ['plain text', 'plain text'],
+            ["plain text", 'plain text'],
+            [false, ''],
+            [true, '1'],
+            [null, ''],
+            [new StringableClass(), StringableClass::class],
+            [new NonStringableClass(), false],
+            [[], false],
+            ['', ''],
+            ['Hello world', 'Hello world'],
+            [1, '1'],
+            [1.2, '1.2'],
+            ['Hello <script>world</script>', 'Hello world'],
+            ['Hello <script>world', 'Hello world'],
+            ['Hello <script world', 'Hello '],
+            ["Hello <script\nworld", 'Hello '],
+            ["Hello < script\nworld", 'Hello '],
+            ["Hello <script\n>world</\nscri\npt>", 'Hello world'],
+            ['`x` > "y"', '`x` > "y"'],
+            ["Hèllo", "Hèllo"],
+            ['H`&llo`', 'H`&llo`'],
         ];
     }
 }

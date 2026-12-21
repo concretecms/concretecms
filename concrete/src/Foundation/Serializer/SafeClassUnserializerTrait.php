@@ -104,10 +104,10 @@ trait SafeClassUnserializerTrait
             if ($value instanceof \__PHP_Incomplete_Class) {
                 return true;
             }
-            if ($inspected->contains($value)) {
+            if ($inspected->offsetExists($value)) {
                 return false;
             }
-            $inspected->attach($value);
+            $inspected->offsetSet($value);
             // the properties of an object, whatever their visibility
             $value = (array) $value;
         }

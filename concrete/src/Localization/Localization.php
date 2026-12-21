@@ -130,10 +130,10 @@ class Localization
     {
         $oldLocale = isset($this->activeContext) ? $this->contextLocales[$this->activeContext] : null;
         $this->activeContext = $context;
-        if (!isset($this->contextLocales[$context])) {
+        if (!isset($this->contextLocales[(string) $context])) {
             $this->setContextLocale($context, static::BASE_LOCALE);
         }
-        $newLocale = $this->contextLocales[$context];
+        $newLocale = $this->contextLocales[(string) $context];
         if ($newLocale !== $oldLocale) {
             $this->currentLocaleChanged($newLocale);
         }
@@ -216,13 +216,13 @@ class Localization
      */
     public function getTranslatorAdapter($context)
     {
-        if (!isset($this->contextLocales[$context])) {
+        if (!isset($this->contextLocales[(string) $context])) {
             // Note: Do NOT call the t() function here as it might possibly
             // cause an infinte loop in case this happens with the active
             // context.
             throw new Exception(sprintf('Context locale has not been set for context: %s', $context));
         }
-        $locale = $this->contextLocales[$context];
+        $locale = $this->contextLocales[(string) $context];
 
         return $this->getTranslatorAdapterRepository()->getTranslatorAdapter($context, $locale);
     }
@@ -245,10 +245,10 @@ class Localization
      */
     public function setContextLocale($context, $locale)
     {
-        if (isset($this->contextLocales[$context]) && $this->contextLocales[$context] == $locale) {
+        if (isset($this->contextLocales[(string) $context]) && $this->contextLocales[(string) $context] == $locale) {
             return;
         }
-        $this->contextLocales[$context] = $locale;
+        $this->contextLocales[(string) $context] = $locale;
         if ($context === $this->activeContext) {
             $this->currentLocaleChanged($locale);
         }
@@ -261,7 +261,7 @@ class Localization
      */
     public function getContextLocale($context)
     {
-        return isset($this->contextLocales[$context]) ? $this->contextLocales[$context] : null;
+        return isset($this->contextLocales[(string) $context]) ? $this->contextLocales[(string) $context] : null;
     }
 
     /**
