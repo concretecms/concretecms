@@ -275,16 +275,16 @@
         },
         {
             "name": "concretecms/dependency-patches",
-            "version": "1.14.0",
+            "version": "1.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/concretecms/dependency-patches.git",
-                "reference": "ed68bb58c82d3c0d02f7e0ef73d1f161335c49d6"
+                "reference": "ef523f4f5ba2f654215ef563022f435f569f233a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/concretecms/dependency-patches/zipball/ed68bb58c82d3c0d02f7e0ef73d1f161335c49d6",
-                "reference": "ed68bb58c82d3c0d02f7e0ef73d1f161335c49d6",
+                "url": "https://api.github.com/repos/concretecms/dependency-patches/zipball/ef523f4f5ba2f654215ef563022f435f569f233a",
+                "reference": "ef523f4f5ba2f654215ef563022f435f569f233a",
                 "shasum": ""
             },
             "require": {
@@ -304,6 +304,8 @@
                         "Fix sandbox includes with preloaded templates (CVE-2026-46638)": "twig/twig/cve-2026-46638-sandbox-include-preloaded-template.patch",
                         "Pre-escape HTML input on the spaceless filter (CVE-2026-46628)": "twig/twig/cve-2026-46628-spaceless-pre-escape.patch",
                         "Document template_from_string() sandbox caveats (CVE-2026-46634)": "twig/twig/cve-2026-46634-template-from-string-sandbox-caveats.patch",
+                        "Use the enclosing autoescape strategy in macros (CVE-2026-156286)": "twig/twig/cve-2026-156286-macro-autoescape-strategy.patch",
+                        "Use the enclosing autoescape strategy in embedded templates (CVE-2026-156285)": "twig/twig/cve-2026-156285-embed-autoescape-strategy.patch",
                         "Escape variables named like a macro import alias of another scope (CVE-2026-133771)": "twig/twig/cve-2026-133771-import-alias-autoescape.patch"
                     },
                     "lcobucci/jwt:3.4.5": {
@@ -420,9 +422,9 @@
             "homepage": "https://github.com/concretecms/dependency-patches",
             "support": {
                 "issues": "https://github.com/concretecms/dependency-patches/issues",
-                "source": "https://github.com/concretecms/dependency-patches/tree/1.14.0"
+                "source": "https://github.com/concretecms/dependency-patches/tree/1.15.0"
             },
-            "time": "2026-12-16T15:08:28+00:00"
+            "time": "2026-12-22T23:00:31+00:00"
         },
         {
             "name": "concretecms/doctrine-xml",
@@ -2330,8 +2332,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-17T00:46:39+00:00",
-            "published-time": "2026-12-17T00:47:48+00:00"
+            "time": "2026-12-17T00:46:39+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -2534,8 +2535,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T23:17:28+00:00",
-            "published-time": "2026-12-15T23:18:08+00:00"
+            "time": "2026-12-15T23:17:28+00:00"
         },
         {
             "name": "htmlawed/htmlawed",
@@ -3036,8 +3036,7 @@
                 "issues": "https://github.com/php-imagine/Imagine/issues",
                 "source": "https://github.com/php-imagine/Imagine/tree/1.6.1"
             },
-            "time": "2026-12-15T23:24:01+00:00",
-            "published-time": "2026-12-15T23:28:07+00:00"
+            "time": "2026-12-15T23:24:01+00:00"
         },
         {
             "name": "indigophp/hash-compat",
@@ -5852,16 +5851,16 @@
         },
         {
             "name": "phpseclib/phpseclib",
-            "version": "3.0.59",
+            "version": "3.0.60",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpseclib/phpseclib.git",
-                "reference": "527959f6f26591d532c07cf1c426585ef7279fa9"
+                "reference": "569e9eb99acf2dc7240bfbabdae237ea8e60d5b5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpseclib/phpseclib/zipball/527959f6f26591d532c07cf1c426585ef7279fa9",
-                "reference": "527959f6f26591d532c07cf1c426585ef7279fa9",
+                "url": "https://api.github.com/repos/phpseclib/phpseclib/zipball/569e9eb99acf2dc7240bfbabdae237ea8e60d5b5",
+                "reference": "569e9eb99acf2dc7240bfbabdae237ea8e60d5b5",
                 "shasum": ""
             },
             "require": {
@@ -5870,6 +5869,7 @@
                 "php": ">=5.6.1"
             },
             "require-dev": {
+                "brianium/paratest": "*",
                 "phpunit/phpunit": "*"
             },
             "suggest": {
@@ -5942,7 +5942,7 @@
             ],
             "support": {
                 "issues": "https://github.com/phpseclib/phpseclib/issues",
-                "source": "https://github.com/phpseclib/phpseclib/tree/3.0.59"
+                "source": "https://github.com/phpseclib/phpseclib/tree/3.0.60"
             },
             "funding": [
                 {
@@ -5958,7 +5958,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-20T07:39:42+00:00"
+            "time": "2026-12-21T05:12:34+00:00"
         },
         {
             "name": "predis/predis",
@@ -13571,5 +13571,5 @@
     "platform-overrides": {
         "php": "7.3"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
