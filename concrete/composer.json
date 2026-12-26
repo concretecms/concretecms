@@ -85,7 +85,7 @@
     "dapphp/securimage": "3.*",
     "kylekatarnls/html-object": "^1.5.2",
     "primal/color": "1.0.*",
-    "nesbot/carbon": "2.73.0",
+    "nesbot/carbon": "2.74.0",
     "punic/punic": "^3.0.1",
     "tedivm/stash": "0.17.*",
     "lusitanian/oauth": "0.8.*",
@@ -124,7 +124,7 @@
     "tubalmartin/cssmin": "^4.1",
     "korvin/htmldiff-gh-fork": "^1.0.6",
     "zircote/swagger-php": "4.9.2",
-    "concretecms/dependency-patches": "^1.15.0",
+    "concretecms/dependency-patches": "^1.16.0",
     "twig/twig": "3.11.3|^3.32.1"
   },
   "provide": {
