@@ -159,15 +159,15 @@ class URLTest extends TestCase
 
             $liaison->expects($this->any())
                 ->method('get')
-                ->will($this->returnValueMap([
+                ->willReturnMap([
                     ['seo.canonical_url', null, 'https://www2.myawesomesite.com:8080'],
                     ['seo.canonical_url_alternative', null, 'https://www2.myawesomesite.com:8080'],
-                ]));
+                ]);
 
 
             $site->expects($this->once())
                 ->method('getConfigRepository')
-                ->will($this->returnValue($liaison));
+                ->willReturn($liaison);
 
             $response = $app->handleCanonicalURLRedirection($request, $site);
 
@@ -192,13 +192,13 @@ class URLTest extends TestCase
 
         $liaison->expects($this->any())
             ->method('get')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 ['seo.canonical_url', null, 'http://concrete5.dev'],
-            ]));
+            ]);
 
         $site->expects($this->any())
             ->method('getConfigRepository')
-            ->will($this->returnValue($liaison));
+            ->willReturn($liaison);
 
         Config::set('concrete.seo.redirect_to_canonical_url', true);
         $request = \Concrete\Core\Http\Request::create('http://concrete5.dev/login');
@@ -224,14 +224,14 @@ class URLTest extends TestCase
 
         $liaison->expects($this->any())
             ->method('get')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 ['seo.canonical_url', null, 'http://mysite.com'],
                 ['seo.canonical_url_alternative', null, 'https://secure.mysite.com:8080'],
-            ]));
+            ]);
 
         $site->expects($this->once())
             ->method('getConfigRepository')
-            ->will($this->returnValue($liaison));
+            ->willReturn($liaison);
 
         Config::set('concrete.seo.redirect_to_canonical_url', true);
 

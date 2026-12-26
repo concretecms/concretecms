@@ -33,10 +33,10 @@ class TemplateLocatorTest extends TestCase
             ->getMock();
         $theme->expects($this->any())
             ->method('getThemeHandle')
-            ->will($this->returnValue('elemental'));
+            ->willReturn('elemental');
         $theme->expects($this->any())
             ->method('getPackageHandle')
-            ->will($this->returnValue(null));
+            ->willReturn(null);
 
         return $theme;
     }
@@ -48,7 +48,7 @@ class TemplateLocatorTest extends TestCase
             ->getMock();
         $page->expects($this->any())
             ->method('getCollectionThemeObject')
-            ->will($this->returnValue($theme));
+            ->willReturn($theme);
 
         return $page;
     }
@@ -66,7 +66,7 @@ class TemplateLocatorTest extends TestCase
             ->getMock();
         $filesystem->expects($this->any())
             ->method('exists')
-            ->will($this->returnValue(false));
+            ->willReturn(false);
 
         $this->locator->setFilesystem($filesystem);
 
@@ -86,18 +86,18 @@ class TemplateLocatorTest extends TestCase
         $container->setContainerHandle('sample_container');
         $container->expects($this->any())
             ->method('getPackageHandle')
-            ->will($this->returnValue('sample_package'));
+            ->willReturn('sample_package');
 
         $filesystem = $this->getMockBuilder(Filesystem::class)
             ->disableOriginalConstructor()
             ->getMock();
         $filesystem->expects($this->any())
             ->method('exists')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 [DIR_APPLICATION . '/' . DIRNAME_ELEMENTS . '/' . DIRNAME_CONTAINERS . '/sample_container.php', false],
                 [DIR_BASE_CORE . '/' . DIRNAME_THEMES . '/elemental/' . DIRNAME_ELEMENTS . '/' . DIRNAME_CONTAINERS . '/sample_container.php', false],
                 [DIR_PACKAGES . '/sample_package/' . DIRNAME_ELEMENTS . '/' . DIRNAME_CONTAINERS . '/sample_container.php', true],
-            ]));
+            ]);
 
         $this->locator->setFilesystem($filesystem);
 

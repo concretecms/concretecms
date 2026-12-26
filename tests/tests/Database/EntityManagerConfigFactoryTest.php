@@ -204,13 +204,13 @@ class EntityManagerConfigFactoryTest extends TestCase
                                 ->disableOriginalConstructor()
                                 ->getMock();
         $configRepoStub->method('get')
-            ->will($this->onConsecutiveCalls(
-                    false,
-                    [],
-                    false,
-                    $setting,
-                    null,
-                ));
+            ->willReturnOnConsecutiveCalls(
+                false,
+                [],
+                false,
+                $setting,
+                null,
+            );
         $entityManagerConfigFactory = new \Concrete\Core\Database\EntityManagerConfigFactory($this->app, $config, $configRepoStub);
 
         return $entityManagerConfigFactory;

@@ -125,10 +125,10 @@ class PageCacheTest extends TestCase
             ->willReturn('action');
         $mockCtrl->expects($this->exactly(2))
             ->method('getRequestActionParameters')
-            ->will($this->onConsecutiveCalls(
+            ->willReturnOnConsecutiveCalls(
                 [],
                 ['p1', 'p2']
-            ));
+            );
         $mockPage->expects($this->exactly(2))
             ->method('getPageController')
             ->willReturn($mockCtrl);
@@ -186,10 +186,10 @@ class PageCacheTest extends TestCase
             ->willReturn('www.concrete5.org');
         $mockRequest->expects($this->exactly(2))
             ->method('getPath')
-            ->will($this->onConsecutiveCalls(
+            ->willReturnOnConsecutiveCalls(
                 '/test/path',
                 ''
-            ));
+            );
 
         $this->assertEquals(
             'www.concrete5.org%2Ftest%2Fpath',

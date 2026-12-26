@@ -60,10 +60,10 @@ class ContextTest extends TestCase
         $controller->setAttributeType($type);
         $type->expects($this->once())
             ->method('getController')
-            ->will($this->returnValue($controller));
+            ->willReturn($controller);
         $type->expects($this->any())
             ->method('getAttributeTypeHandle')
-            ->will($this->returnValue($atHandle));
+            ->willReturn($atHandle);
 
         $key_type = $this->getMockBuilder($key_type)
             ->getMock();
@@ -71,10 +71,10 @@ class ContextTest extends TestCase
             ->getMock();
         $key->expects($this->any())
             ->method('getAttributeType')
-            ->will($this->returnValue($type));
+            ->willReturn($type);
         $key->expects($this->any())
             ->method('getAttributeKeySettings')
-            ->will($this->returnValue($key_type));
+            ->willReturn($key_type);
 
         return $key;
     }
