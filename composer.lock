@@ -5454,16 +5454,16 @@
         },
         {
             "name": "nesbot/carbon",
-            "version": "2.73.0",
+            "version": "2.74.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CarbonPHP/carbon.git",
-                "reference": "9228ce90e1035ff2f0db84b40ec2e023ed802075"
+                "reference": "32385a1a6255e6bde49370d33429a1c43317828f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/9228ce90e1035ff2f0db84b40ec2e023ed802075",
-                "reference": "9228ce90e1035ff2f0db84b40ec2e023ed802075",
+                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/32385a1a6255e6bde49370d33429a1c43317828f",
+                "reference": "32385a1a6255e6bde49370d33429a1c43317828f",
                 "shasum": ""
             },
             "require": {
@@ -5557,7 +5557,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-01-08T20:10:23+00:00"
+            "time": "2026-12-26T15:29:33+00:00"
         },
         {
             "name": "pagerfanta/pagerfanta",

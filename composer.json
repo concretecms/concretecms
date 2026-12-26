@@ -59,10 +59,13 @@
         "PKSA-hw1r-dr9r-zdcm": "twig/twig is affected by CVE-2026-156288: Concrete doesn't use the Twig sandbox",
         "PKSA-b567-hr8h-6y87": "predis/predis is affected by GHSA-8hxw-46gv-qcm9, fixed by concretecms/dependency-patches",
         "PKSA-f9j7-4qg7-xnh7": "predis/predis is affected by GHSA-v32q-pmmw-cf38: predis 1.x doesn't have AbstractAggregateConnection::write()",
+        "PKSA-9dc3-9gw5-3ypy": "predis/predis is affected by GHSA-wq5p-q267-q2qv: predis 1.x doesn't call string option values",
         "PKSA-zkwz-z76j-p58t": "laminas/laminas-cache is affected by GHSA-f2f7-8c6f-xq76, fixed by concretecms/dependency-patches",
         "PKSA-gxrx-sxdy-684f": "lcobucci/jwt is affected by GHSA-g3gx-p6xp-9gxq, fixed by concretecms/dependency-patches",
-        "PKSA-f7y1-63y2-26n7": "nesbot/carbon is affected by CVE-2026-141398, fixed by concretecms/dependency-patches",
-        "PKSA-4m8w-st5d-6d84": "nesbot/carbon is affected by CVE-2026-140253, fixed by concretecms/dependency-patches",
+        "PKSA-f7y1-63y2-26n7": "nesbot/carbon is affected by CVE-2026-141398, fixed in nesbot/carbon 2.74.0",
+        "PKSA-4m8w-st5d-6d84": "nesbot/carbon is affected by CVE-2026-140253, fixed in nesbot/carbon 2.74.0",
+        "PKSA-b3p7-s4gx-q5h5": "nesbot/carbon is affected by GHSA-5cvh-686p-h46c, fixed in nesbot/carbon 2.74.0",
+        "PKSA-nd2j-dhbc-377c": "nesbot/carbon is affected by GHSA-3hfg-7jjg-93f8, fixed in nesbot/carbon 2.74.0",
         "PKSA-q25n-5mw6-kn7b": "symfony/psr-http-message-bridge is affected by CVE-2026-149647, fixed by concretecms/dependency-patches",
         "PKSA-ybnc-wbff-gtp5": "symfony/psr-http-message-bridge is affected by CVE-2026-149648, fixed by concretecms/dependency-patches"
       }
