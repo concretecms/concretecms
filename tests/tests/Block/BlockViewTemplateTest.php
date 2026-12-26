@@ -113,6 +113,42 @@ class BlockViewTemplateTest extends TestCase
         $this->assertEquals($blockDirectory . '/' . FILENAME_BLOCK_VIEW, $bv->getTemplate());
     }
 
+    public function testCoreBlockEditModeTemplate(): void
+    {
+        $bv = new BlockViewTemplate($this->getMockBlock('calendar'), $this->getMockPackageList());
+        $this->assertEquals(DIR_BASE_CORE . '/blocks/calendar/' . FILENAME_BLOCK_VIEW_EDIT_MODE, $bv->getEditModeTemplate());
+        $this->assertEquals(DIR_BASE_CORE . '/blocks/calendar/view.php', $bv->getTemplate());
+
+        $bv = new BlockViewTemplate($this->getMockBlock('autonav'), $this->getMockPackageList());
+        $this->assertNull($bv->getEditModeTemplate());
+    }
+
+    public function testApplicationBlockEditModeTemplate(): void
+    {
+        $handle = 'test_application_block_edit_mode';
+        $blockDirectory = $this->createApplicationBlock($handle, [
+            FILENAME_BLOCK_VIEW,
+            FILENAME_BLOCK_VIEW_EDIT_MODE,
+            DIRNAME_BLOCK_TEMPLATES . '/file.php',
+            DIRNAME_BLOCK_TEMPLATES . '/with_edit_mode/' . FILENAME_BLOCK_VIEW,
+            DIRNAME_BLOCK_TEMPLATES . '/with_edit_mode/' . FILENAME_BLOCK_VIEW_EDIT_MODE,
+            DIRNAME_BLOCK_TEMPLATES . '/without_edit_mode/' . FILENAME_BLOCK_VIEW,
+        ]);
+        $packageList = $this->getMockPackageList();
+
+        $bv = new BlockViewTemplate($this->getMockBlock($handle), $packageList);
+        $this->assertEquals($blockDirectory . '/' . FILENAME_BLOCK_VIEW_EDIT_MODE, $bv->getEditModeTemplate());
+
+        $bv = new BlockViewTemplate($this->getMockBlock($handle, 'file.php'), $packageList);
+        $this->assertEquals($blockDirectory . '/' . FILENAME_BLOCK_VIEW_EDIT_MODE, $bv->getEditModeTemplate());
+
+        $bv = new BlockViewTemplate($this->getMockBlock($handle, 'with_edit_mode'), $packageList);
+        $this->assertEquals($blockDirectory . '/' . DIRNAME_BLOCK_TEMPLATES . '/with_edit_mode/' . FILENAME_BLOCK_VIEW_EDIT_MODE, $bv->getEditModeTemplate());
+
+        $bv = new BlockViewTemplate($this->getMockBlock($handle, 'without_edit_mode'), $packageList);
+        $this->assertEquals($blockDirectory . '/' . FILENAME_BLOCK_VIEW_EDIT_MODE, $bv->getEditModeTemplate());
+    }
+
     /**
      * Create a block directory (and the given files in it) inside the application directory.
      *
