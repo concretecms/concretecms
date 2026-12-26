@@ -275,16 +275,16 @@
         },
         {
             "name": "concretecms/dependency-patches",
-            "version": "1.15.0",
+            "version": "1.16.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/concretecms/dependency-patches.git",
-                "reference": "ef523f4f5ba2f654215ef563022f435f569f233a"
+                "reference": "24e0b1b1ad01ec4d9e391694a15165b0fb1bfbe2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/concretecms/dependency-patches/zipball/ef523f4f5ba2f654215ef563022f435f569f233a",
-                "reference": "ef523f4f5ba2f654215ef563022f435f569f233a",
+                "url": "https://api.github.com/repos/concretecms/dependency-patches/zipball/24e0b1b1ad01ec4d9e391694a15165b0fb1bfbe2",
+                "reference": "24e0b1b1ad01ec4d9e391694a15165b0fb1bfbe2",
                 "shasum": ""
             },
             "require": {
@@ -330,7 +330,8 @@
                         "Make isoFormat() and translatedFormat() linear in the format length (CVE-2026-141398)": "nesbot/carbon/cve-2026-141398-isoformat-quadratic-time.patch"
                     },
                     "predis/predis:1.1.10": {
-                        "Fix quadratic-time parsing of MONITOR events (GHSA-8hxw-46gv-qcm9)": "predis/predis/ghsa-8hxw-46gv-qcm9-monitor-quadratic-parsing.patch"
+                        "Fix quadratic-time parsing of MONITOR events (GHSA-8hxw-46gv-qcm9)": "predis/predis/ghsa-8hxw-46gv-qcm9-monitor-quadratic-parsing.patch",
+                        "Keep TLS settings on discovered cluster and replication nodes (GHSA-694h-p8j6-pw4j)": "predis/predis/ghsa-694h-p8j6-pw4j-discovered-node-tls.patch"
                     },
                     "tedivm/jshrink:1.1.0": {
                         "Fix continue switch in Minifier": "tedivm/jshrink/fix-minifier-loop.patch",
@@ -422,9 +423,9 @@
             "homepage": "https://github.com/concretecms/dependency-patches",
             "support": {
                 "issues": "https://github.com/concretecms/dependency-patches/issues",
-                "source": "https://github.com/concretecms/dependency-patches/tree/1.15.0"
+                "source": "https://github.com/concretecms/dependency-patches/tree/1.16.0"
             },
-            "time": "2026-12-22T23:00:31+00:00"
+            "time": "2026-12-26T17:20:38+00:00"
         },
         {
             "name": "concretecms/doctrine-xml",
