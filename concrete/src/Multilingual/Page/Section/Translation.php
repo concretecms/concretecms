@@ -5,6 +5,16 @@ defined('C5_EXECUTE') or die("Access Denied.");
 
 class Translation extends \Gettext\Translation
 {
+    /**
+     * @var int|string|null
+     */
+    public $mtID;
+
+    /**
+     * @var int|string|null
+     */
+    public $mtSectionID;
+
     public function getRecordID()
     {
         return $this->mtID;
@@ -30,9 +40,7 @@ class Translation extends \Gettext\Translation
         $db->update('MultilingualTranslations', $data, array('mtID' => $this->mtID));
         $this->setTranslation($msgstr);
         if ($this->hasPlural()) {
-            foreach ($msgstrPlurals as $pluralIndex => $plural) {
-                $this->setPluralTranslation($plural, $pluralIndex);
-            }
+            $this->setPluralTranslations(array_values($msgstrPlurals));
         }
     }
 
@@ -50,9 +58,7 @@ class Translation extends \Gettext\Translation
                 }
             }
             if ($result->hasPlural() && isset($row['msgstrPlurals'])) {
-                foreach (explode("\x00", $row['msgstrPlurals']) as $pluralIndex => $plural) {
-                    $result->setPluralTranslation($plural, $pluralIndex);
-                }
+                $result->setPluralTranslations(explode("\x00", $row['msgstrPlurals']));
             }
             if (isset($row['reference'])) {
                 foreach (explode("\n", $row['reference']) as $reference) {
