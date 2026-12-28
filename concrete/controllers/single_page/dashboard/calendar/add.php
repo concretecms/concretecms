@@ -9,6 +9,8 @@ use Concrete\Core\Entity\Calendar\Calendar as CalendarEntity;
 use Concrete\Core\Calendar\Calendar;
 use Core;
 use Concrete\Core\Calendar\Utility\Preferences;
+use Concrete\Core\Error\UserMessageHttpException;
+use Symfony\Component\HttpFoundation\Response;
 
 class Add extends DashboardCalendarPageController
 {
@@ -17,16 +19,10 @@ class Add extends DashboardCalendarPageController
         if ($caID) {
             // we're editing.
             $calendar = Calendar::getByID($caID);
-            $cp = new \Permissions($calendar);
-            if (!$cp->canEditCalendar()) {
-                unset($calendar);
+            if (!$calendar || !(new \Permissions($calendar))->canEditCalendar()) {
+                throw new UserMessageHttpException(t('Access Denied.'), Response::HTTP_FORBIDDEN);
             }
-        }
-
-        if (isset($calendar)) {
             $this->set('calendar', $calendar);
-        } elseif ($caID) {
-            throw new \Exception(t('Access Denied.'));
         }
 
         $attributeKeys = array('' => t('** Choose a Calendar Event Attribute'));
