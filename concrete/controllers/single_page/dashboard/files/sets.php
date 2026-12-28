@@ -8,6 +8,7 @@ use Concrete\Core\File\FileList;
 use Concrete\Core\File\Search\ColumnSet\Column\FileSetDisplayOrderColumn;
 use Concrete\Core\File\Search\SearchProvider;
 use Concrete\Core\Error\UserMessageException;
+use Concrete\Core\Error\UserMessageHttpException;
 use Concrete\Core\Legacy\FilePermissions;
 use Concrete\Core\Search\Pagination\PaginationFactory;
 use Concrete\Core\Search\Pagination\Pagination;
@@ -18,6 +19,7 @@ use Permissions;
 use PermissionKey;
 use Loader;
 use Exception;
+use Symfony\Component\HttpFoundation\Response;
 
 class Sets extends DashboardPageController
 {
@@ -66,9 +68,23 @@ class Sets extends DashboardPageController
         $this->redirect('/dashboard/files/sets', 'file_set_deleted');
     }
 
+    public function validateRequest()
+    {
+        if (strcasecmp((string) $this->action, 'view_detail') === 0
+            && !ctype_digit((string) ($this->parameters[0] ?? ''))) {
+            return false;
+        }
+
+        return parent::validateRequest();
+    }
+
     public function view_detail($fsID, $action = false)
     {
         $fs = FileSet::getByID($fsID);
+        if (!$fs) {
+            throw new UserMessageHttpException(t('Invalid file set.'), Response::HTTP_NOT_FOUND);
+        }
+
         $this->set('fs', $fs);
         if ($action == 'file_set_updated') {
             $this->set('message', t('File set updated successfully.'));
