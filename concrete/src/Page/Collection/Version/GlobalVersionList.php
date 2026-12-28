@@ -62,7 +62,7 @@ class GlobalVersionList extends DatabaseItemList
     public function filterByApprovedAfter(\DateTime $date)
     {
         $this->query->andWhere(
-             'cv.cvDateApproved >= ' . $this->query->createNamedParameter($date->format('Y-m-d H:i-s'))
+             'cv.cvDateApproved >= ' . $this->query->createNamedParameter($date->format('Y-m-d H:i:s'))
         );
     }
 
@@ -74,7 +74,7 @@ class GlobalVersionList extends DatabaseItemList
     public function filterByApprovedBefore(\DateTime $date)
     {
         $this->query->andWhere(
-             'cv.cvDateApproved <= ' . $this->query->createNamedParameter($date->format('Y-m-d H:i-s'))
+             'cv.cvDateApproved <= ' . $this->query->createNamedParameter($date->format('Y-m-d H:i:s'))
         );
     }
 
