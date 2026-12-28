@@ -56,7 +56,7 @@ class CsvWriter
     {
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename=' . $this->getFilenameForResult($result) . '.csv',
+            'Content-Disposition' => 'attachment; filename=' . $this->getFilenameForResult($result),
         ];
         return new StreamedResponse(function() use ($result) {
             $writer = $this->writerFactory->createFromPath('php://output');
