@@ -46,11 +46,12 @@ class DashboardCalendarAccessTest extends TestCase
         $lookups = $calendarID === null ? static::never() : static::once();
         $service->expects($lookups)->method('getByID')->with($calendarID)->willReturn($calendar);
         $previousService = app(CalendarService::class);
-        $previousCache = app(RequestCache::class);
+        $cacheKey = app()->getAlias('cache/request');
+        $previousCache = app($cacheKey);
         $controller = new $class($this->createMock(Page::class));
         try {
             app()->instance(CalendarService::class, $service);
-            app()->instance(RequestCache::class, $cache);
+            app()->instance($cacheKey, $cache);
             Facade::clearResolvedInstance(CalendarService::class);
             $controller->view($calendarID);
             static::fail('An unavailable calendar must not be displayed.');
@@ -60,7 +61,7 @@ class DashboardCalendarAccessTest extends TestCase
             static::assertNull($controller->get('calendar'));
         } finally {
             app()->instance(CalendarService::class, $previousService);
-            app()->instance(RequestCache::class, $previousCache);
+            app()->instance($cacheKey, $previousCache);
             Facade::clearResolvedInstance(CalendarService::class);
         }
     }
