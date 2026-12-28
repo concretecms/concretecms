@@ -23,16 +23,15 @@ class Inspect extends DashboardPageController
             return $this->buildRedirect('/dashboard/pages/themes/');
         }
 
-        $v = $this->app->make('helper/validation/error');
         $pt = PageTheme::getByID($pThemeID);
-        if (is_object($pt)) {
-            $files = $pt->getFilesInTheme();
-            $this->set('files', $files);
-            $this->set('pThemeID', $pThemeID);
-            $this->set('pageTheme', $pt);
-        } else {
-            $v->add('Invalid Theme');
+        if (!is_object($pt)) {
+            return $this->buildRedirect('/dashboard/pages/themes/');
         }
+
+        $files = $pt->getFilesInTheme();
+        $this->set('files', $files);
+        $this->set('pThemeID', $pThemeID);
+        $this->set('pageTheme', $pt);
 
         switch ($message) {
             case 'install':
@@ -51,10 +50,6 @@ class Inspect extends DashboardPageController
                     )
                 );
                 break;
-        }
-
-        if ($v->has()) {
-            $this->set('error', $v);
         }
 
         $this->set('disableThirdLevelNav', true);
