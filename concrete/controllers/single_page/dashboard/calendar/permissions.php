@@ -6,6 +6,8 @@ use Concrete\Core\Permission\Access\Access;
 use Concrete\Core\Permission\Key\Key;
 use Loader;
 use Concrete\Core\Calendar\Calendar;
+use Concrete\Core\Error\UserMessageHttpException;
+use Symfony\Component\HttpFoundation\Response;
 
 class Permissions extends DashboardPageController
 {
@@ -43,16 +45,9 @@ class Permissions extends DashboardPageController
 
     public function view($caID = null, $message = null)
     {
-        if ($caID) {
-            $calendar = Calendar::getByID(intval($caID));
-            $cp = new \Permissions($calendar);
-            if (!$cp->canEditCalendarPermissions()) {
-                unset($calendar);
-            }
-        }
-
-        if (!$calendar) {
-            throw new \Exception(t('Access Denied.'));
+        $calendar = $caID ? Calendar::getByID((int) $caID) : null;
+        if (!$calendar || !(new \Permissions($calendar))->canEditCalendarPermissions()) {
+            throw new UserMessageHttpException(t('Access Denied.'), Response::HTTP_FORBIDDEN);
         }
 
         $this->set('calendar', $calendar);
