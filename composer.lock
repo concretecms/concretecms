@@ -275,16 +275,16 @@
         },
         {
             "name": "concretecms/dependency-patches",
-            "version": "1.16.0",
+            "version": "1.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/concretecms/dependency-patches.git",
-                "reference": "24e0b1b1ad01ec4d9e391694a15165b0fb1bfbe2"
+                "reference": "e5ff4f43e3c59b31424001e407a36868f72a6b93"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/concretecms/dependency-patches/zipball/24e0b1b1ad01ec4d9e391694a15165b0fb1bfbe2",
-                "reference": "24e0b1b1ad01ec4d9e391694a15165b0fb1bfbe2",
+                "url": "https://api.github.com/repos/concretecms/dependency-patches/zipball/e5ff4f43e3c59b31424001e407a36868f72a6b93",
+                "reference": "e5ff4f43e3c59b31424001e407a36868f72a6b93",
                 "shasum": ""
             },
             "require": {
@@ -330,6 +330,7 @@
                         "Make isoFormat() and translatedFormat() linear in the format length (CVE-2026-141398)": "nesbot/carbon/cve-2026-141398-isoformat-quadratic-time.patch"
                     },
                     "predis/predis:1.1.10": {
+                        "Verify reused persistent streams before use (GHSA-76pm-m236-89rf)": "predis/predis/ghsa-76pm-m236-89rf-persistent-unread-replies.patch",
                         "Fix quadratic-time parsing of MONITOR events (GHSA-8hxw-46gv-qcm9)": "predis/predis/ghsa-8hxw-46gv-qcm9-monitor-quadratic-parsing.patch",
                         "Keep TLS settings on discovered cluster and replication nodes (GHSA-694h-p8j6-pw4j)": "predis/predis/ghsa-694h-p8j6-pw4j-discovered-node-tls.patch"
                     },
@@ -364,6 +365,11 @@
                     },
                     "anahkiasen/html-object:1.4.4": {
                         "Add PHP 8.1 compatibility": "anahkiasen/html-object/php8.1-compatibility.patch"
+                    },
+                    "egulias/email-validator:3.2.6": {
+                        "Reject data after a domain literal (GHSA-9h5m-6mj8-8r36)": "egulias/email-validator/ghsa-9h5m-6mj8-8r36-data-after-domain-literal.patch",
+                        "Check the domain length before IDN-converting long labels (GHSA-8fc8-4g95-gg3h)": "egulias/email-validator/ghsa-8fc8-4g95-gg3h-long-unicode-label.patch",
+                        "Reject bare CRLF in quoted strings, comments and domain literals (GHSA-gqww-hx7q-rvqm)": "egulias/email-validator/ghsa-gqww-hx7q-rvqm-bare-crlf.patch"
                     },
                     "zendframework/zend-code:2.6.3": {
                         "Fix continue switch in FileGenerator and MethodReflection": "zendframework/zend-code/switch-continue.patch"
@@ -423,9 +429,9 @@
             "homepage": "https://github.com/concretecms/dependency-patches",
             "support": {
                 "issues": "https://github.com/concretecms/dependency-patches/issues",
-                "source": "https://github.com/concretecms/dependency-patches/tree/1.16.0"
+                "source": "https://github.com/concretecms/dependency-patches/tree/1.17.0"
             },
-            "time": "2026-12-26T17:20:38+00:00"
+            "time": "2026-12-30T17:59:07+00:00"
         },
         {
             "name": "concretecms/doctrine-xml",

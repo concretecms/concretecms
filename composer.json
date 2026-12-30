@@ -68,7 +68,11 @@
         "PKSA-b3p7-s4gx-q5h5": "nesbot/carbon is affected by GHSA-5cvh-686p-h46c, fixed in nesbot/carbon 2.74.0",
         "PKSA-nd2j-dhbc-377c": "nesbot/carbon is affected by GHSA-3hfg-7jjg-93f8, fixed in nesbot/carbon 2.74.0",
         "PKSA-q25n-5mw6-kn7b": "symfony/psr-http-message-bridge is affected by CVE-2026-149647, fixed by concretecms/dependency-patches",
-        "PKSA-ybnc-wbff-gtp5": "symfony/psr-http-message-bridge is affected by CVE-2026-149648, fixed by concretecms/dependency-patches"
+        "PKSA-ybnc-wbff-gtp5": "symfony/psr-http-message-bridge is affected by CVE-2026-149648, fixed by concretecms/dependency-patches",
+        "PKSA-drj8-zmg7-q2hs": "egulias/email-validator is affected by GHSA-9h5m-6mj8-8r36, fixed by concretecms/dependency-patches",
+        "PKSA-q5t3-8g8c-p7t9": "egulias/email-validator is affected by GHSA-gqww-hx7q-rvqm, fixed by concretecms/dependency-patches",
+        "PKSA-vkg8-98zx-4wms": "egulias/email-validator is affected by GHSA-8fc8-4g95-gg3h, fixed by concretecms/dependency-patches",
+        "PKSA-b9nx-czcm-7mvn": "predis/predis is affected by GHSA-76pm-m236-89rf, fixed by concretecms/dependency-patches"
       }
     }
   },

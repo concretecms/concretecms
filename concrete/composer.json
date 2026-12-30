@@ -54,6 +54,7 @@
     "symfony/http-kernel": "^5.2",
     "symfony/event-dispatcher": "^5.2",
     "symfony/mailer": "^5.2",
+    "egulias/email-validator": "3.2.6|^4.0.7",
     "symfony/messenger": "^5.2",
     "symfony/serializer": "^5.2",
     "symfony/service-contracts": "^2.5",
@@ -124,7 +125,7 @@
     "tubalmartin/cssmin": "^4.1",
     "korvin/htmldiff-gh-fork": "^1.0.6",
     "zircote/swagger-php": "4.9.2",
-    "concretecms/dependency-patches": "^1.16.0",
+    "concretecms/dependency-patches": "^1.17.0",
     "twig/twig": "3.11.3|^3.32.1"
   },
   "provide": {
