@@ -4,11 +4,13 @@ namespace Concrete\Controller\SinglePage\Dashboard\Reports;
 use Concrete\Block\ExpressForm\Controller;
 use Concrete\Core\Controller\Traits\DashboardExpressEntryDetailsTrait;
 use Concrete\Core\Controller\Traits\DashboardSelectableExpressEntryListTrait;
+use Concrete\Core\Error\UserMessageHttpException;
 use Concrete\Core\Filesystem\ElementManager;
 use Concrete\Core\Page\Controller\DashboardSitePageController;
 use Concrete\Core\Tree\Node\Node;
 use Concrete\Core\Tree\Node\Type\ExpressEntryCategory;
 use Concrete\Core\Tree\Type\ExpressEntryResults;
+use Symfony\Component\HttpFoundation\Response;
 
 class Forms extends DashboardSitePageController
 {
@@ -21,7 +23,7 @@ class Forms extends DashboardSitePageController
         if ($folder) {
             $node = Node::getByID($folder);
             if (!($node instanceof ExpressEntryCategory) && !($node instanceof ExpressEntryResults)) {
-                throw new \Exception(t('Invalid form entry node.'));
+                throw new UserMessageHttpException(t('Invalid form entry node.'), Response::HTTP_NOT_FOUND);
             }
         } else {
             $node = ExpressEntryCategory::getNodeByName(Controller::FORM_RESULTS_CATEGORY_NAME);
