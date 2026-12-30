@@ -43,6 +43,13 @@ class BlockView extends AbstractView
     protected $didPullFromOutputCache = false;
 
     /**
+     * Are we rendering the edit mode template (edit_mode.php) instead of the view?
+     *
+     * @var bool
+     */
+    protected $renderingEditModeTemplate = false;
+
+    /**
      * Construct a block view object.
      *
      * @param mixed $mixed block or block type to view
@@ -122,6 +129,7 @@ class BlockView extends AbstractView
 
     public function setupRender()
     {
+        $this->renderingEditModeTemplate = false;
         $this->runControllerTask();
 
         $view = $this->viewToRender;
@@ -176,6 +184,16 @@ class BlockView extends AbstractView
                     }
 
                     $this->setViewTemplate($bvt->getTemplate());
+                    if ($customFilenameToRender === null) {
+                        $c = Page::getCurrentPage();
+                        if ($c instanceof Page && $c->isEditMode()) {
+                            $editModeTemplate = $bvt->getEditModeTemplate();
+                            if ($editModeTemplate !== null) {
+                                $this->setViewTemplate($editModeTemplate);
+                                $this->renderingEditModeTemplate = true;
+                            }
+                        }
+                    }
                 }
                 $page = $this->controller->getCollectionObject();
                 if ($page) {
@@ -258,7 +276,17 @@ class BlockView extends AbstractView
         unset($shouldRender);
 
         if (!$this->outputContent) {
-            $this->outputContent = $this->getTemplateService()->renderTemplate($this->template, $scopeItems, $this);
+            if ($this->renderingEditModeTemplate) {
+                $loc = Localization::getInstance();
+                $loc->pushActiveContext(Localization::CONTEXT_UI);
+                try {
+                    $this->outputContent = $this->getTemplateService()->renderTemplate($this->template, $scopeItems, $this);
+                } finally {
+                    $loc->popActiveContext();
+                }
+            } else {
+                $this->outputContent = $this->getTemplateService()->renderTemplate($this->template, $scopeItems, $this);
+            }
         }
 
         // In case the view changes any scope items, the block header/footer
@@ -439,7 +467,7 @@ class BlockView extends AbstractView
 
     public function finishRender($contents)
     {
-        if ($this->useBlockCache() && !$this->didPullFromOutputCache) {
+        if ($this->useBlockCache() && !$this->didPullFromOutputCache && !$this->renderingEditModeTemplate) {
             $this->block->setBlockCachedOutput(
                 $this->outputContent,
                 $this->block->getBlockOutputCacheLifetime(),

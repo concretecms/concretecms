@@ -12,19 +12,12 @@ $bID = $bID ?? 0;
 $eventLimit = $eventLimit ?? 0;
 $navLinks = $navLinks ?? 0;
 use Concrete\Core\Localization\Localization;
-use Concrete\Core\Page\Page;
 
 if (!isset($calendar) || !is_object($calendar)) {
     $calendar = null;
 }
-$c = Page::getCurrentPage();
-if ($c->isEditMode()) {
-    $loc = Localization::getInstance();
-    $loc->pushActiveContext(Localization::CONTEXT_UI);
-    ?><div class="ccm-edit-mode-disabled-item"><?=t('Calendar disabled in edit mode.')?></div><?php
-    $loc->popActiveContext();
-    /** @phpstan-ignore-next-line */
-} elseif ($calendar !== null && $permissions->canViewCalendar()) { ?>
+/** @phpstan-ignore-next-line */
+if ($calendar !== null && $permissions->canViewCalendar()) { ?>
     <div class="ccm-block-calendar-wrapper" data-calendar="<?=$bID?>"></div>
 
     <script>

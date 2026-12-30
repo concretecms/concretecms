@@ -1,6 +1,4 @@
 <?php defined('C5_EXECUTE') or die('Access Denied.');
-use Concrete\Core\Localization\Localization;
-use Concrete\Core\Page\Page;
 
 /** @var string|null $mp4URL */
 /** @var string|null $oggURL */
@@ -12,17 +10,7 @@ use Concrete\Core\Page\Page;
 
 <div style="text-align:center; margin-top: 20px; margin-bottom: 20px;">
 <?php
-$c = Page::getCurrentPage();
-if (is_object($c) && $c->isEditMode()) {
-    $loc = Localization::getInstance();
-    $loc->pushActiveContext(Localization::CONTEXT_UI);
-    ?>
-	<div class="ccm-edit-mode-disabled-item">
-		<div style="padding: 8px;"><?php echo t('Content disabled in edit mode.'); ?></div>
-	</div>
-    <?php
-    $loc->popActiveContext();
-} elseif (!$webmURL && !$oggURL && !$mp4URL) {
+if (!$webmURL && !$oggURL && !$mp4URL) {
 ?>
     <div class="ccm-edit-mode-disabled-item">
 		<div style="padding: 8px;"><?php echo t('No Video Files Selected.'); ?></div>
