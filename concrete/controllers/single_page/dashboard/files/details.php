@@ -46,7 +46,7 @@ class Details extends DashboardPageController
     public function view($fID = '')
     {
         try {
-            $fileVersion = $this->getFileVersion($fID, null);
+            $fileVersion = $this->getFileVersion($this->parseID($fID), null);
             $this->setupPage($fileVersion);
         } catch (UserMessageException $x) {
             $this->flash('error', $x->getMessage());
@@ -57,12 +57,27 @@ class Details extends DashboardPageController
     public function preview_version($fID = null, $fvID = null)
     {
         try {
-            $fileVersion = $this->getFileVersion($fID, $fvID);
+            $fileVersion = $this->getFileVersion($this->parseID($fID), $fvID === null ? null : $this->parseID($fvID));
             $this->setupPage($fileVersion);
         } catch (UserMessageException $x) {
             $this->flash('error', $x->getMessage());
             return $this->buildRedirect('/dashboard/files/search');
         }
+    }
+
+    private function parseID($value): int
+    {
+        if (is_int($value) && $value >= 0) {
+            return $value;
+        }
+        if (is_string($value) && ctype_digit($value)) {
+            $digits = ltrim($value, '0') ?: '0';
+            if ((string) (int) $digits === $digits) {
+                return (int) $digits;
+            }
+        }
+
+        throw new UserMessageException(t('Unable to find the requested file.'));
     }
 
     public function rescan($fID = '')
