@@ -158,6 +158,8 @@ new Vue({
                 }
             ?>';
             this.busy = true;
+            // The editor exports only what is in view, so go back to the whole picture first
+            imageEditor.resetZoom();
             $.concreteAjax({
                 dataType: 'json',
                 data: {
