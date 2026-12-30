@@ -60,12 +60,6 @@ jobs:
           - php-version: 8.5
             operating-system: "ubuntu-latest"
             dependencies: "highest"
-          # Some dependencies don't support PHP 8.6 yet
-          - php-version: 8.6
-            operating-system: "ubuntu-latest"
-            dependencies: "highest"
-            composer-flags: "--ignore-platform-req=php+"
-            experimental: true
 
     continue-on-error: ${{ matrix.experimental == true }}
     steps:
