@@ -5,6 +5,7 @@ namespace Concrete\Controller\SinglePage\Dashboard\Reports\Health;
 use Concrete\Core\Entity\Health\Report\Finding;
 use Concrete\Core\Entity\Health\Report\Result;
 use Concrete\Core\Error\UserMessageException;
+use Concrete\Core\Error\UserMessageHttpException;
 use Concrete\Core\Health\Report\Command\DeleteReportResultCommand;
 use Concrete\Core\Health\Report\Finding\CsvWriter;
 use Concrete\Core\Health\Report\Finding\Message\MessageHasDetailsInterface;
@@ -36,7 +37,7 @@ class Details extends DashboardPageController
         }
 
         if (!$result) {
-            throw new \Exception(t('Invalid result ID.'));
+            throw new UserMessageHttpException(t('Invalid result ID.'), Response::HTTP_NOT_FOUND);
         }
 
         return $result;
