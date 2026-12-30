@@ -42,7 +42,7 @@ class SiteTest extends TestCase
             ->getMock();
         $default->expects($this->once())
             ->method('isDefault')
-            ->will($this->returnValue(true));
+            ->willReturn(true);
 
         // Now, mock the repository
         $repository = $this
@@ -51,7 +51,7 @@ class SiteTest extends TestCase
             ->getMock();
         $repository->expects($this->once())
             ->method('findOneBy')
-            ->will($this->returnValue($default));
+            ->willReturn($default);
 
         // Last, mock the EntityManager to return the mock of the repository
         $entityManager = $this
@@ -60,7 +60,7 @@ class SiteTest extends TestCase
             ->getMock();
         $entityManager->expects($this->once())
             ->method('getRepository')
-            ->will($this->returnValue($repository));
+            ->willReturn($repository);
 
         $siteTypeService = $this->getMockBuilder(\Concrete\Core\Site\Type\Service::class)
             ->disableOriginalConstructor()
@@ -95,7 +95,7 @@ class SiteTest extends TestCase
             ->getMock();
         $configRepoStub->expects($this->once())
             ->method('get')
-            ->will($this->returnValue('Testing'));
+            ->willReturn('Testing');
 
         $skeletonService = $this->getMockBuilder(\Concrete\Core\Site\Type\Skeleton\Service::class)
             ->disableOriginalConstructor()
@@ -110,21 +110,21 @@ class SiteTest extends TestCase
             ->getMock();
         $controller->expects($this->once())
             ->method('add')
-            ->will($this->returnArgument(0));
+            ->willReturnArgument(0);
 
         $siteTypeService = $this->getMockBuilder(\Concrete\Core\Site\Type\Service::class)
             ->disableOriginalConstructor()
             ->getMock();
         $siteTypeService->expects($this->once())
             ->method('getController')
-            ->will($this->returnValue($controller));
+            ->willReturn($controller);
 
         $siteTypeService->expects($this->once())
             ->method('getSkeletonService')
-            ->will($this->returnValue($skeletonService));
+            ->willReturn($skeletonService);
         $siteTypeService->expects($this->once())
             ->method('getGroupService')
-            ->will($this->returnValue($groupService));
+            ->willReturn($groupService);
 
         $factory = new ResolverFactory(\Core::make('app'), new StandardDriver(\Core::make('Concrete\Core\Site\Factory')));
         $service = new Service($entityManager, \Core::make('app'), $configRepoStub, $factory, $siteTypeService);
@@ -161,7 +161,7 @@ class SiteTest extends TestCase
             ->getMock();
         $type_service->expects($this->once())
             ->method('getDefault')
-            ->will($this->returnValue($type));
+            ->willReturn($type);
 
         $app = $this
             ->getMockBuilder(Application::class)
@@ -169,10 +169,10 @@ class SiteTest extends TestCase
             ->getMock();
         $app->expects($this->any())
             ->method('make')
-            ->will($this->returnValueMap([
+            ->willReturnMap([
                 ['site/type', [], $type_service],
                 ['cache/request', [], $cache],
-            ]));
+            ]);
 
         $config = \Core::make('config');
         $factory = new ResolverFactory($app, new StandardDriver(\Core::make('Concrete\Core\Site\Factory')));
@@ -199,7 +199,7 @@ class SiteTest extends TestCase
             ->getMock();
         $repository->expects($this->once())
             ->method('findOneBy')
-            ->will($this->returnValue($default));
+            ->willReturn($default);
 
         // Last, mock the EntityManager to return the mock of the repository
         $entityManager = $this
@@ -208,7 +208,7 @@ class SiteTest extends TestCase
             ->getMock();
         $entityManager->expects($this->once())
             ->method('getRepository')
-            ->will($this->returnValue($repository));
+            ->willReturn($repository);
 
         $siteTypeService = $this->getMockBuilder(\Concrete\Core\Site\Type\Service::class)
             ->disableOriginalConstructor()

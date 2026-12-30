@@ -271,10 +271,10 @@ class ClassloaderTest extends ClassLoaderTestCase
             ->getMock();
         $package->expects($this->any())
             ->method('shouldEnableLegacyNamespace')
-            ->will($this->returnValue(false));
+            ->willReturn(false);
         $package->expects($this->any())
             ->method('getPackageHandle')
-            ->will($this->returnValue($pkgHandle));
+            ->willReturn($pkgHandle);
         $loader->registerPackage($package);
 
         $classExists = $this->classExists($class);
@@ -309,10 +309,10 @@ class ClassloaderTest extends ClassLoaderTestCase
             ->getMock();
         $package->expects($this->any())
             ->method('shouldEnableLegacyNamespace')
-            ->will($this->returnValue(true));
+            ->willReturn(true);
         $package->expects($this->any())
             ->method('getPackageHandle')
-            ->will($this->returnValue($pkgHandle));
+            ->willReturn($pkgHandle);
         $loader->registerPackage($package);
 
         $classExists = $this->classExists($class);

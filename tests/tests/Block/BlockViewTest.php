@@ -48,7 +48,7 @@ class BlockViewTest extends TestCase
             ->getMock();
         $blockType->expects($this->any())
             ->method('getBlockTypeHandle')
-            ->will($this->returnValue($handle));
+            ->willReturn($handle);
 
         $controller = 'Concrete\\Block\\' . camelcase($handle) . '\\Controller';
         $controller = $this->getMockBuilder($controller)
@@ -60,16 +60,16 @@ class BlockViewTest extends TestCase
             ->getMock();
         $block->expects($this->any())
             ->method('getBlockTypeHandle')
-            ->will($this->returnValue($handle));
+            ->willReturn($handle);
         $block->expects($this->any())
             ->method('getInstance')
-            ->will($this->returnValue($controller));
+            ->willReturn($controller);
         $block->expects($this->any())
             ->method('getBlockTypeObject')
-            ->will($this->returnValue($blockType));
+            ->willReturn($blockType);
         $block->expects($this->any())
             ->method('getBlockFilename')
-            ->will($this->returnValue($bFilename));
+            ->willReturn($bFilename);
 
         return $block;
     }

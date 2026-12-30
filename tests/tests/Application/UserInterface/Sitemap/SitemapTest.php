@@ -148,7 +148,7 @@ class SitemapTest extends TestCase
 
         $site->expects($this->any())
             ->method('getLocales')
-            ->will($this->returnValue($localesToReturn));
+            ->willReturn($localesToReturn);
 
         return $site;
     }
@@ -161,7 +161,7 @@ class SitemapTest extends TestCase
 
         $service->expects($this->any())
             ->method('getList')
-            ->will($this->returnValue($sitesToReturn));
+            ->willReturn($sitesToReturn);
 
         return $service;
     }
