@@ -216,7 +216,7 @@ class TranslateInterface extends DashboardSitePageController
                 if ($translation->hasTranslation()) {
                     $t = array($translation->getTranslation());
                     if (($numPlurals > 1) && $translation->hasPlural()) {
-                        $t = array_merge($t, $translation->getPluralTranslation());
+                        $t = array_merge($t, $translation->getPluralTranslations($numPlurals - 1));
                     }
                     $jsonTranslation['translations'] = $t;
                 }
